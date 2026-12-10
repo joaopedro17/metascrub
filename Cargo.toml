@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/metascrub-core", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
+members = ["crates/metascrub-core", "crates/metascrub-text", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
 exclude = ["fuzz"]
 
 [workspace.package]
@@ -16,6 +16,7 @@ authors = ["The MetaScrub Contributors"]
 # maintained by individuals, so upgrades are reviewed one at a time.
 [workspace.dependencies]
 metascrub-core = { path = "crates/metascrub-core", version = "=1.2.0" }
+metascrub-text = { path = "crates/metascrub-text", version = "=1.2.0" }
 anstream = "=1.0.0"
 anstyle = "=1.0.14"
 clap = { version = "=4.6.7", features = ["derive"] }

@@ -7,7 +7,7 @@ use indicatif::{ProgressBar, ProgressDrawTarget, ProgressStyle};
 use metascrub_core::Observer;
 use metascrub_core::model::FileReport;
 
-use crate::render::messages;
+use metascrub_text as messages;
 
 /// Clones share the same bar.
 #[derive(Debug, Clone)]

@@ -703,6 +703,7 @@ dependencies = [
  "indicatif",
  "log",
  "metascrub-core",
+ "metascrub-text",
  "serde_json",
  "tempfile",
  "xattr",
@@ -731,6 +732,13 @@ dependencies = [
  "windows-sys",
  "xattr",
  "zip",
+]
+
+[[package]]
+name = "metascrub-text"
+version = "1.2.0"
+dependencies = [
+ "metascrub-core",
 ]
 
 [[package]]

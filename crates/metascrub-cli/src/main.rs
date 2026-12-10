@@ -18,8 +18,9 @@ use metascrub_core::{
 };
 
 use args::{Cli, Command, KeepArgs, KeepItem, OutputArgs};
+use metascrub_text as messages;
 use progress::Progress;
-use render::{Mode, Settings, Verbosity, messages};
+use render::{Mode, Settings, Verbosity};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -175,7 +176,7 @@ fn reject_folders(paths: &[PathBuf]) {
     if let Some(folder) = paths.iter().find(|p| p.is_dir()) {
         usage_error(&format!(
             "'{}' is a folder. Use -r to process folders and everything inside them.",
-            render::messages::path(folder)
+            messages::path(folder)
         ));
     }
 }

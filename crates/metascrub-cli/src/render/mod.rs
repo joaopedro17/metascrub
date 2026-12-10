@@ -1,6 +1,5 @@
 pub mod human;
 pub mod json;
-pub mod messages;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verbosity {

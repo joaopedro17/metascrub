@@ -6,8 +6,8 @@ use metascrub_core::model::{
     Risk, RunReport, Summary,
 };
 
-use super::messages::{self, Tense};
 use super::{Mode, Settings, Verbosity};
+use metascrub_text::{self as messages, Tense};
 
 const BOLD: Style = Style::new().bold();
 const DIM: Style = Style::new().dimmed();

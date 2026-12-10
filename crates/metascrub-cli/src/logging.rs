@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use log::{LevelFilter, Log, Metadata, Record};
 
-use crate::render::messages;
+use metascrub_text as messages;
 
 const ENV: &str = "METASCRUB_LOG";
 const MAX_NAME_ATTEMPTS: u32 = 1000;
