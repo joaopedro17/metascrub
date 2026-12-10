@@ -44,8 +44,10 @@ sha2 = { version = "=0.11.1", default-features = false }
 tar = { version = "=0.4.46", default-features = false }
 tauri = "=2.13.0"
 tauri-build = "=2.8.0"
+tauri-plugin-dialog = "=2.9.0"
 tempfile = "=3.27.0"
 unic-langid = "=0.9.6"
+ureq = { version = "=3.6.0", default-features = false, features = ["json"] }
 walkdir = "=2.5.0"
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem"] }
 xattr = "=1.7.0"

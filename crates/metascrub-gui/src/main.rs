@@ -7,17 +7,27 @@
 mod commands;
 mod run;
 mod view;
+mod window;
 
 use metascrub_text::{Language, Text};
 
 fn main() {
     let text = Text::new(Language::detect());
     let app = tauri::Builder::default()
+        // Its Rust side only: the window has no dialog permissions.
+        .plugin(tauri_plugin_dialog::init())
         .manage(commands::AppState::new(text))
+        .setup(|app| Ok(window::open(app)?))
         .invoke_handler(tauri::generate_handler![
             commands::start,
             commands::stop,
-            commands::ui_text
+            commands::ui_text,
+            commands::choose,
+            commands::startup_paths,
+            commands::load_settings,
+            commands::save_settings,
+            commands::export_report,
+            commands::open_releases,
         ])
         .run(tauri::generate_context!());
     if let Err(error) = app {

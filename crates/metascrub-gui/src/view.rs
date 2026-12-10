@@ -2,6 +2,7 @@
 //! so the frontend displays text and never translates or interprets codes.
 
 use metascrub_core::model::{FailureKind, FileReport, Finding, Outcome, Risk};
+use metascrub_text::report::human;
 use metascrub_text::{self as messages, Tense, Text};
 use serde::Serialize;
 
@@ -34,24 +35,39 @@ pub enum Level {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileView {
+    /// For display: control characters are replaced.
     pub path: String,
+    /// The path as given, to name this file in another run.
+    pub source: String,
     /// Where the cleaned copy went, when it isn't the original's place.
     pub output: Option<String>,
     pub kind: String,
     pub status: Status,
     /// A sentence about the outcome (why it was skipped, what to decide…).
     pub message: Option<String>,
+    /// How many pieces of hidden metadata cleaning removes (or removed).
+    pub found: usize,
     pub findings: Vec<FindingView>,
+    pub checksums: Option<ChecksumView>,
 }
 
+/// One line of the report: findings that read the same are merged, like
+/// the command line does.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FindingView {
     pub level: Level,
     pub what: String,
-    /// Only when the user asked to see values.
-    pub value: Option<String>,
+    /// Empty unless values were asked for.
+    pub values: Vec<String>,
     pub outcome: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChecksumView {
+    pub before: String,
+    pub after: Option<String>,
 }
 
 pub fn file(file: &FileReport, text: &Text, tense: Tense, show_values: bool) -> FileView {
@@ -91,17 +107,37 @@ pub fn file(file: &FileReport, text: &Text, tense: Tense, show_values: bool) -> 
         (Outcome::NeedsDecision(_), Tense::Past) => Tense::Future,
         _ => tense,
     };
-    let findings = file
+    let shown: Vec<&Finding> = file
         .findings
         .iter()
         .filter(|f| {
             file.outcome != Outcome::RemainingMetadata
                 || !f.disposition.is_acceptable_after_cleaning()
         })
-        .map(|f| finding(f, text, tense, show_values))
         .collect();
+    let mut findings = Vec::new();
+    for (risk, level) in [
+        (Risk::High, Level::High),
+        (Risk::Medium, Level::Medium),
+        (Risk::Low, Level::Low),
+    ] {
+        let group: Vec<&Finding> = shown.iter().copied().filter(|f| f.risk == risk).collect();
+        for line in human::lines(&group, text, false) {
+            findings.push(FindingView {
+                level,
+                what: text.finding(line.kind),
+                values: if show_values { line.values } else { Vec::new() },
+                outcome: if line.also_reset {
+                    text.removed_or_reset(tense)
+                } else {
+                    text.disposition(line.kind, line.disposition, tense)
+                },
+            });
+        }
+    }
     FileView {
         path: messages::path(&file.path),
+        source: file.path.to_string_lossy().into_owned(),
         output: file
             .output
             .as_ref()
@@ -113,23 +149,15 @@ pub fn file(file: &FileReport, text: &Text, tense: Tense, show_values: bool) -> 
         },
         status,
         message,
+        found: file
+            .findings
+            .iter()
+            .filter(|f| !f.disposition.is_acceptable_after_cleaning())
+            .count(),
         findings,
-    }
-}
-
-fn finding(finding: &Finding, text: &Text, tense: Tense, show_values: bool) -> FindingView {
-    FindingView {
-        level: match finding.risk {
-            Risk::High => Level::High,
-            Risk::Medium => Level::Medium,
-            _ => Level::Low,
-        },
-        what: text.finding(finding.kind),
-        value: if show_values {
-            text.value(finding)
-        } else {
-            None
-        },
-        outcome: text.disposition(finding.kind, finding.disposition, tense),
+        checksums: file.checksums.as_ref().map(|c| ChecksumView {
+            before: c.original.clone(),
+            after: c.output.clone(),
+        }),
     }
 }

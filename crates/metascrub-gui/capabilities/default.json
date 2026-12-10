@@ -1,12 +1,18 @@
 {
   "identifier": "default",
-  "description": "What the main window may do: run MetaScrub's own commands and receive their progress. No file system, shell, network or other plugins.",
+  "description": "What the main window may do: run MetaScrub's own commands and receive their progress. The dialog plugin is used only from Rust: the window gets none of its permissions, nor file system, shell or network access.",
   "windows": ["main"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-start",
     "allow-stop",
-    "allow-ui-text"
+    "allow-ui-text",
+    "allow-choose",
+    "allow-startup-paths",
+    "allow-load-settings",
+    "allow-save-settings",
+    "allow-export-report",
+    "allow-open-releases"
   ]
 }

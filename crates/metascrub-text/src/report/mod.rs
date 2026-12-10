@@ -1,3 +1,5 @@
+//! Whole reports: the text the command line prints and its `--json`.
+
 pub mod human;
 pub mod json;
 
@@ -26,8 +28,8 @@ impl Mode {
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct Settings {
-    pub text: &'static metascrub_text::Text,
+pub struct Settings<'a> {
+    pub text: &'a crate::Text,
     pub mode: Mode,
     pub show_values: bool,
     pub verbosity: Verbosity,

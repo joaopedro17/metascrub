@@ -60,8 +60,15 @@ gui-ui:
 
 # Lint and test the desktop app, like CI; needs WebKitGTK on Linux
 gui-check: gui-ui
+    pnpm --dir crates/metascrub-gui/ui test
     cargo clippy -p metascrub-gui --all-targets --locked -- -D warnings
     cargo test -p metascrub-gui --locked
+
+# Drive the real window end to end; needs tauri-driver (cargo install
+# tauri-driver) and, on Linux, WebKitWebDriver (the webkitgtk-webdriver
+# package; webkit2gtk-driver before Ubuntu 26.04)
+gui-e2e $METASCRUB_E2E="1": gui-ui
+    cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
 
 # Run the desktop app, reloading the window when the frontend changes
 [working-directory: 'crates/metascrub-gui/ui']

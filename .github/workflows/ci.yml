@@ -73,15 +73,71 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev xvfb
+      # WebKitWebDriver: renamed from webkit2gtk-driver in Ubuntu 26.04.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends webkitgtk-webdriver || sudo apt-get install -y --no-install-recommends webkit2gtk-driver
       # The version in package.json's packageManager field.
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile
         working-directory: crates/metascrub-gui/ui
       - run: pnpm build
         working-directory: crates/metascrub-gui/ui
+      - run: pnpm test
+        working-directory: crates/metascrub-gui/ui
       - run: cargo clippy -p metascrub-gui --all-targets --locked -- -D warnings
       - run: cargo test -p metascrub-gui --locked
+      # End to end: the real window, driven through WebDriver.
+      - run: cargo install tauri-driver --locked --version 2.2.0
+      # Edge's WebDriver must match the WebView2 runtime exactly, and the
+      # runner's preinstalled one follows Edge instead, so fetch the match.
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $key = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+          $version = (Get-ItemProperty -Path $key).pv
+          Write-Output "WebView2 runtime $version"
+          Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" -OutFile edgedriver.zip
+          Expand-Archive edgedriver.zip -DestinationPath "$env:RUNNER_TEMP\edgedriver"
+          "METASCRUB_NATIVE_DRIVER=$env:RUNNER_TEMP\edgedriver\msedgedriver.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
+        env:
+          METASCRUB_E2E: "1"
+      # The app must start and stay open; if it quits, show why. Also shows
+      # whether WebView2 opens the debugging port WebDriver needs.
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo build -p metascrub-gui --features custom-protocol,e2e --locked
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
+          $app = Start-Process target\debug\metascrub-gui.exe -PassThru `
+            -RedirectStandardOutput app-out.txt -RedirectStandardError app-err.txt
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) {
+            Write-Output "The app quit with exit code $($app.ExitCode):"
+            Get-Content app-out.txt, app-err.txt
+            exit 1
+          }
+          Write-Output "The app is running after 15 seconds."
+          try {
+            $version = Invoke-WebRequest http://127.0.0.1:9222/json/version -TimeoutSec 5 -UseBasicParsing
+            Write-Output "Debugging port open: $($version.Content)"
+          } catch {
+            Write-Output "Debugging port closed: $_"
+          }
+          $profile = Join-Path $env:LOCALAPPDATA "io.github.joaopedro17.metascrub"
+          Get-ChildItem $profile -Depth 1 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+          Write-Output "DevToolsActivePort there: $(Test-Path (Join-Path $profile 'EBWebView\DevToolsActivePort'))"
+          Stop-Process -Id $app.Id
+      - if: runner.os == 'Windows'
+        run: cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
+        env:
+          METASCRUB_E2E: "1"
+          METASCRUB_DRIVER_LOG: ${{ runner.temp }}\msedgedriver.log
+      - if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: Get-Content -Tail 150 "$env:RUNNER_TEMP\msedgedriver.log" -ErrorAction SilentlyContinue
 
   dependencies:
     name: Dependency policy
