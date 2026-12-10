@@ -11,6 +11,8 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
                   file itself (faces, places, text), and it can't guarantee anonymity.",
     after_long_help = "MetaScrub removes hidden metadata. It does not remove what is visible in \
                        the file itself (faces, places, text), and it can't guarantee anonymity.\n\n\
+                       Reports follow the system language: English or Brazilian Portuguese. \
+                       METASCRUB_LANG=en or METASCRUB_LANG=pt-BR chooses.\n\n\
                        Exit codes:\n  \
                        0    success (skipped and copied files aren't failures)\n  \
                        1    some files failed\n  \
