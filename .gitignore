@@ -6,3 +6,8 @@
 
 # Local planning documents (not published)
 /docs/
+
+# Desktop app: frontend packages and build, and Tauri's generated schemas
+/crates/metascrub-gui/ui/node_modules/
+/crates/metascrub-gui/ui/dist/
+/crates/metascrub-gui/gen/

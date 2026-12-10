@@ -270,3 +270,12 @@ error-folder = '{ $path }' é uma pasta. Use -r para processar pastas e tudo o q
 log-written = Log de diagnóstico gravado em
 log-not-created = não foi possível criar o arquivo de log
 log-level = METASCRUB_LOG precisa ser off, error, warn, info, debug ou trace
+
+## Aplicativo
+
+app-drop-here = Solte arquivos ou pastas aqui
+app-inspect = Inspecionar
+app-clean = Limpar
+app-stop = Parar
+app-stopping = Parando depois dos arquivos em andamento…
+app-busy = Espere a execução atual terminar, ou pare-a.

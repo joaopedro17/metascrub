@@ -356,6 +356,31 @@ impl Text {
         }
         parts
     }
+
+    /// Every message that takes no arguments, for interfaces that show
+    /// them as they are (the desktop app's labels and buttons).
+    pub fn plain_messages(&self) -> Vec<(String, String)> {
+        let source = match self.language {
+            Language::English => ENGLISH,
+            Language::Portuguese => PORTUGUESE,
+        };
+        source
+            .lines()
+            .filter_map(|line| line.split_once(" =").map(|(id, _)| id))
+            .filter(|id| {
+                id.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            })
+            .filter_map(|id| {
+                let pattern = self.bundle.get_message(id)?.value()?;
+                let mut errors = Vec::new();
+                let text = self.bundle.format_pattern(pattern, None, &mut errors);
+                errors
+                    .is_empty()
+                    .then(|| (id.to_owned(), text.into_owned()))
+            })
+            .collect()
+    }
 }
 
 fn format_id(format: FormatId) -> &'static str {
@@ -466,6 +491,14 @@ mod tests {
             Vec::<&String>::new(),
             "missing in en.ftl"
         );
+    }
+
+    #[test]
+    fn plain_messages_leave_out_those_with_arguments() {
+        let messages = Text::new(Language::Portuguese).plain_messages();
+        assert!(messages.contains(&("risk-high".to_owned(), "Risco alto".to_owned())));
+        assert!(!messages.iter().any(|(id, _)| id == "summary-cleaned"));
+        assert!(!messages.iter().any(|(id, _)| id == "disposition-remove"));
     }
 
     #[test]
