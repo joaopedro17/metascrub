@@ -29,6 +29,8 @@ use serde_json::{Value, json};
 const DRIVER: &str = "http://127.0.0.1:4444";
 const ELEMENT: &str = "element-6066-11e4-a52e-4f735466cecf";
 const WAIT: Duration = Duration::from_secs(60);
+/// From tauri.conf.json.
+const IDENTIFIER: &str = "io.github.joaopedro17.metascrub";
 
 struct Driver(Child);
 
@@ -53,6 +55,14 @@ impl Session {
     fn new(app: &Path, args: &[PathBuf]) -> Self {
         let args: Vec<String> = args.iter().map(|p| p.display().to_string()).collect();
         let capabilities = if cfg!(windows) {
+            // Tauri gives WebView2 its own data folder (%LOCALAPPDATA%\<app
+            // identifier>), where WebView2 writes the DevToolsActivePort file
+            // WebDriver waits for; without being told, WebDriver looks next
+            // to the .exe and gives up after a minute.
+            let local = std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA");
+            let profile = Path::new(&local).join(IDENTIFIER).join("EBWebView");
+            let mut args = args;
+            args.push(format!("--user-data-dir={}", profile.display()));
             json!({ "browserName": "webview2", "ms:edgeOptions": { "binary": app, "args": args } })
         } else {
             json!({ "tauri:options": { "application": app, "args": args } })
