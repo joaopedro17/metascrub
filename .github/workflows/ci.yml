@@ -73,7 +73,10 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev webkit2gtk-driver xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev xvfb
+      # WebKitWebDriver: renamed from webkit2gtk-driver in Ubuntu 26.04.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends webkitgtk-webdriver || sudo apt-get install -y --no-install-recommends webkit2gtk-driver
       # The version in package.json's packageManager field.
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile

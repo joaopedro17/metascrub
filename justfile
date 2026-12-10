@@ -65,7 +65,8 @@ gui-check: gui-ui
     cargo test -p metascrub-gui --locked
 
 # Drive the real window end to end; needs tauri-driver (cargo install
-# tauri-driver) and, on Linux, WebKitWebDriver (the webkit2gtk-driver package)
+# tauri-driver) and, on Linux, WebKitWebDriver (the webkitgtk-webdriver
+# package; webkit2gtk-driver before Ubuntu 26.04)
 gui-e2e $METASCRUB_E2E="1": gui-ui
     cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
 
