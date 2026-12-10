@@ -1,6 +1,5 @@
 pub mod human;
 pub mod json;
-pub mod messages;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verbosity {
@@ -28,6 +27,7 @@ impl Mode {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Settings {
+    pub text: &'static metascrub_text::Text,
     pub mode: Mode,
     pub show_values: bool,
     pub verbosity: Verbosity,

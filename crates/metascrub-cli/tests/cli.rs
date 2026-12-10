@@ -8,6 +8,7 @@ fn metascrub(args: &[&str]) -> Output {
         .args(args)
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .env("NO_COLOR", "1")
+        .env("METASCRUB_LANG", "en")
         .output()
         .unwrap()
 }
@@ -39,6 +40,7 @@ fn cleans_a_folder_recursively_into_a_mirrored_output() {
         Command::new(env!("CARGO_BIN_EXE_metascrub"))
             .args(args)
             .env("NO_COLOR", "1")
+            .env("METASCRUB_LANG", "en")
             .output()
             .unwrap()
     };
@@ -136,5 +138,39 @@ fn file_contents_cannot_send_terminal_control_sequences() {
             "{name}: clear-screen sequence leaked"
         );
         assert!(!stdout.contains('\x07'), "{name}: bell leaked");
+    }
+}
+
+/// The checksums of the original and the cleaned copy start in the same
+/// column, whichever label is longer in the language.
+#[test]
+fn checksums_before_and_after_line_up() {
+    let photo =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/generated/jpeg/camera.jpg");
+    for (language, before, after) in [
+        ("en", "SHA-256 before: ", "SHA-256 after:  "),
+        ("pt-BR", "SHA-256 antes:  ", "SHA-256 depois: "),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_metascrub"))
+            .args(["clean", "--checksums", "-o"])
+            .arg(dir.path())
+            .arg(&photo)
+            .env("NO_COLOR", "1")
+            .env("METASCRUB_LANG", language)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let lines: Vec<&str> = stdout
+            .lines()
+            .filter_map(|line| line.strip_prefix("  SHA-256"))
+            .collect();
+        assert_eq!(lines.len(), 2, "{language}: {stdout}");
+        // The checksum is the last word on the line.
+        let column = |line: &str| line.rfind(' ').unwrap();
+        assert_eq!(column(lines[0]), column(lines[1]), "{language}: {stdout}");
+        assert!(stdout.contains(before), "{language}: {stdout}");
+        assert!(stdout.contains(after), "{language}: {stdout}");
     }
 }

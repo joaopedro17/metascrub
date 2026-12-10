@@ -21,6 +21,7 @@ fn metascrub(args: &[&std::ffi::OsStr]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_metascrub"))
         .args(args)
         .env("NO_COLOR", "1")
+        .env("METASCRUB_LANG", "en")
         .output()
         .unwrap()
 }

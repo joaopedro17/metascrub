@@ -12,9 +12,14 @@ use std::time::Instant;
 
 use log::{LevelFilter, Log, Metadata, Record};
 
-use crate::render::messages;
+use metascrub_text::{self as messages, Text};
 
 const ENV: &str = "METASCRUB_LOG";
+// The log itself stays in English: it's read in problem reports.
+const NAMES_HIDDEN: &str =
+    "File names are hidden: files are numbered. Add --show-values to include their names.";
+const NAMES_SHOWN: &str = "File names are included (--show-values).";
+const NO_VALUES: &str = "Metadata values are never written to this log.";
 const MAX_NAME_ATTEMPTS: u32 = 1000;
 
 struct Logger {
@@ -65,18 +70,16 @@ impl Log for Logger {
 
 /// Sets up the log when asked for, and returns the file it's written to.
 /// `names` is whether file names may appear in it.
-pub fn init(path: Option<&Path>, names: bool) -> Result<Option<PathBuf>, String> {
+pub fn init(path: Option<&Path>, names: bool, text: &Text) -> Result<Option<PathBuf>, String> {
     let terminal = match std::env::var(ENV) {
-        Ok(level) => {
-            LevelFilter::from_str(level.trim()).map_err(|_| messages::LOG_LEVEL.to_owned())?
-        }
+        Ok(level) => LevelFilter::from_str(level.trim()).map_err(|_| text.get("log-level"))?,
         Err(_) => LevelFilter::Off,
     };
     let file = match path {
         Some(path) => Some(create(path).map_err(|e| {
             format!(
                 "{} '{}': {e}",
-                messages::LOG_NOT_CREATED,
+                text.get("log-not-created"),
                 messages::path(path)
             )
         })?),
@@ -87,21 +90,17 @@ pub fn init(path: Option<&Path>, names: bool) -> Result<Option<PathBuf>, String>
     }
     let written = match file {
         Some((written, mut file)) => {
-            let names = if names {
-                messages::LOG_NAMES_SHOWN
-            } else {
-                messages::LOG_NAMES_HIDDEN
-            };
+            let names = if names { NAMES_SHOWN } else { NAMES_HIDDEN };
             writeln!(
                 file,
                 "MetaScrub {} diagnostic log\n{names}\n{}\n",
                 env!("CARGO_PKG_VERSION"),
-                messages::LOG_NO_VALUES
+                NO_VALUES
             )
             .map_err(|e| {
                 format!(
                     "{} '{}': {e}",
-                    messages::LOG_NOT_CREATED,
+                    text.get("log-not-created"),
                     messages::path(&written)
                 )
             })?;

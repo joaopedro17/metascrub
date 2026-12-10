@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/metascrub-core", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
+members = ["crates/metascrub-core", "crates/metascrub-text", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
 exclude = ["fuzz"]
 
 [workspace.package]
@@ -16,6 +16,7 @@ authors = ["The MetaScrub Contributors"]
 # maintained by individuals, so upgrades are reviewed one at a time.
 [workspace.dependencies]
 metascrub-core = { path = "crates/metascrub-core", version = "=1.2.0" }
+metascrub-text = { path = "crates/metascrub-text", version = "=1.2.0" }
 anstream = "=1.0.0"
 anstyle = "=1.0.14"
 clap = { version = "=4.6.7", features = ["derive"] }
@@ -23,6 +24,8 @@ clap_complete = "=4.6.11"
 clap_mangen = "=0.3.3"
 ctrlc = "=3.5.2"
 flate2 = "=1.1.10"
+fluent-bundle = "=0.16.0"
+fluent-syntax = "=0.12.0"
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 indicatif = "=0.18.6"
 kamadak-exif = "=0.6.1"
@@ -37,8 +40,9 @@ sha1 = { version = "=0.11.0", default-features = false }
 sha2 = { version = "=0.11.1", default-features = false }
 tar = { version = "=0.4.46", default-features = false }
 tempfile = "=3.27.0"
+unic-langid = "=0.9.6"
 walkdir = "=2.5.0"
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem"] }
 xattr = "=1.7.0"
 zip = { version = "=9.2.2", default-features = false, features = ["deflate-flate2"] }
 

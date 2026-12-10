@@ -37,11 +37,12 @@ fn all_fixtures() -> Vec<String> {
     fixtures
 }
 
-fn run(args: &[String]) -> (i32, String) {
+fn run(args: &[String], language: &str) -> (i32, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_metascrub"))
         .args(args)
         .current_dir(workspace_root())
         .env("NO_COLOR", "1")
+        .env("METASCRUB_LANG", language)
         .output()
         .unwrap();
     (
@@ -51,11 +52,15 @@ fn run(args: &[String]) -> (i32, String) {
 }
 
 fn check(name: &str, args: &[&str], with_all_fixtures: bool) {
+    check_in("en", name, args, with_all_fixtures);
+}
+
+fn check_in(language: &str, name: &str, args: &[&str], with_all_fixtures: bool) {
     let mut args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     if with_all_fixtures {
         args.extend(all_fixtures());
     }
-    let (code, stdout) = run(&args);
+    let (code, stdout) = run(&args, language);
     let actual = format!("$ metascrub {}\nexit: {code}\n\n{stdout}", args.join(" "));
 
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -143,4 +148,40 @@ fn checksums_when_asked() {
         ],
         false,
     );
+}
+
+#[test]
+fn inspect_in_portuguese() {
+    check_in(
+        "pt-BR",
+        "inspect-all-pt-BR",
+        &["inspect", "-v", "--show-values"],
+        true,
+    );
+}
+
+#[test]
+fn clean_dry_run_in_portuguese() {
+    check_in(
+        "pt-BR",
+        "clean-dry-run-all-pt-BR",
+        &["clean", "--dry-run"],
+        true,
+    );
+}
+
+#[test]
+fn verify_in_portuguese() {
+    check_in("pt-BR", "verify-all-pt-BR", &["verify"], true);
+}
+
+#[test]
+fn json_is_the_same_in_every_language() {
+    let mut args = vec![
+        "inspect".to_owned(),
+        "--json".to_owned(),
+        "--show-values".to_owned(),
+    ];
+    args.extend(all_fixtures());
+    assert_eq!(run(&args, "en"), run(&args, "pt-BR"));
 }
