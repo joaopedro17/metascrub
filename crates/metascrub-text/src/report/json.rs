@@ -9,7 +9,7 @@ use super::{Mode, Settings};
 
 const SCHEMA_VERSION: u32 = 1;
 
-pub fn render(report: &RunReport, settings: &Settings) -> Value {
+pub fn render(report: &RunReport, settings: &Settings<'_>) -> Value {
     json!({
         "schema_version": SCHEMA_VERSION,
         "command": settings.mode.name(),
@@ -20,7 +20,7 @@ pub fn render(report: &RunReport, settings: &Settings) -> Value {
     })
 }
 
-fn file(file: &FileReport, settings: &Settings) -> Value {
+fn file(file: &FileReport, settings: &Settings<'_>) -> Value {
     let findings: Vec<Value> = file
         .findings
         .iter()

@@ -5,7 +5,6 @@ mod docs;
 mod exit;
 mod logging;
 mod progress;
-mod render;
 
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -19,9 +18,9 @@ use metascrub_core::{
 };
 
 use args::{Cli, Command, KeepArgs, KeepItem, OutputArgs};
+use metascrub_text::report::{self, Mode, Settings, Verbosity};
 use metascrub_text::{self as messages, Language, Text};
 use progress::Progress;
-use render::{Mode, Settings, Verbosity};
 
 static TEXT: OnceLock<Text> = OnceLock::new();
 
@@ -147,7 +146,7 @@ fn options(keep: &KeepArgs, tracked_changes: TrackedChanges) -> Options {
     }
 }
 
-fn settings(mode: Mode, output: &OutputArgs, text: &'static Text) -> Settings {
+fn settings(mode: Mode, output: &OutputArgs, text: &'static Text) -> Settings<'static> {
     let verbosity = if output.quiet {
         Verbosity::Quiet
     } else if output.verbose {
@@ -163,13 +162,13 @@ fn settings(mode: Mode, output: &OutputArgs, text: &'static Text) -> Settings {
     }
 }
 
-fn print(report: &RunReport, settings: &Settings, json: bool) -> io::Result<()> {
+fn print(report: &RunReport, settings: &Settings<'_>, json: bool) -> io::Result<()> {
     if json {
         let mut out = io::stdout().lock();
-        serde_json::to_writer_pretty(&mut out, &render::json::render(report, settings))?;
+        serde_json::to_writer_pretty(&mut out, &report::json::render(report, settings))?;
         writeln!(out)
     } else {
-        render::human::render(report, settings, &mut anstream::stdout().lock())
+        report::human::render(report, settings, &mut anstream::stdout().lock())
     }
 }
 

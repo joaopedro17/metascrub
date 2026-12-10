@@ -2,6 +2,7 @@
 //! only returns codes; the wording lives in `locales/*.ftl` (Fluent).
 
 mod language;
+pub mod report;
 
 use std::fmt;
 use std::path::Path;

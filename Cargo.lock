@@ -2294,7 +2294,6 @@ name = "metascrub"
 version = "1.2.0"
 dependencies = [
  "anstream",
- "anstyle",
  "clap",
  "clap_complete",
  "clap_mangen",
@@ -2350,9 +2349,11 @@ dependencies = [
 name = "metascrub-text"
 version = "1.2.0"
 dependencies = [
+ "anstyle",
  "fluent-bundle",
  "fluent-syntax",
  "metascrub-core",
+ "serde_json",
  "unic-langid",
  "windows-sys 0.61.2",
 ]

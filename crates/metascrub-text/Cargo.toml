@@ -13,8 +13,10 @@ keywords = ["metadata", "privacy"]
 categories = ["multimedia"]
 
 [dependencies]
+anstyle.workspace = true
 fluent-bundle.workspace = true
 metascrub-core.workspace = true
+serde_json.workspace = true
 unic-langid.workspace = true
 
 [target.'cfg(windows)'.dependencies]

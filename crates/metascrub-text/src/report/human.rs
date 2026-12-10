@@ -8,7 +8,7 @@ use metascrub_core::model::{
 };
 
 use super::{Mode, Settings, Verbosity};
-use metascrub_text::{self as messages, Tense, Text};
+use crate::{self as messages, Tense, Text};
 
 const BOLD: Style = Style::new().bold();
 const DIM: Style = Style::new().dimmed();
@@ -19,7 +19,7 @@ const GOOD: Style = AnsiColor::Green.on_default();
 const WARNING: Style = AnsiColor::Yellow.on_default();
 const ERROR: Style = AnsiColor::Red.on_default();
 
-pub fn render(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
+pub fn render(report: &RunReport, settings: &Settings<'_>, out: &mut dyn Write) -> io::Result<()> {
     for file in &report.files {
         // Listed together in the summary instead.
         if matches!(&file.outcome, Outcome::Failed(f) if f.kind == FailureKind::Cancelled) {
@@ -44,7 +44,7 @@ pub fn render(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> i
     render_summary(report, settings, out)
 }
 
-fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
+fn render_file(file: &FileReport, settings: &Settings<'_>, out: &mut dyn Write) -> io::Result<()> {
     let text = settings.text;
     let path = messages::path(&file.path);
     let arrow = match &file.output {
@@ -172,7 +172,7 @@ fn render_checksums(file: &FileReport, text: &Text, out: &mut dyn Write) -> io::
 
 fn render_findings(
     findings: &[Finding],
-    settings: &Settings,
+    settings: &Settings<'_>,
     out: &mut dyn Write,
 ) -> io::Result<()> {
     let tense = match settings.mode {
@@ -186,7 +186,7 @@ fn render_findings(
 fn render_findings_in(
     findings: &[Finding],
     tense: Tense,
-    settings: &Settings,
+    settings: &Settings<'_>,
     out: &mut dyn Write,
 ) -> io::Result<()> {
     let text = settings.text;
@@ -221,21 +221,22 @@ fn render_findings_in(
     Ok(())
 }
 
+/// One line of a file's report: a finding, or several that read the same.
 #[derive(Debug)]
-struct Line<'a> {
-    kind: FindingKind,
-    disposition: Disposition,
+pub struct Line<'a> {
+    pub kind: FindingKind,
+    pub disposition: Disposition,
     /// Some of the merged findings are reset rather than removed.
-    also_reset: bool,
-    values: Vec<String>,
-    location: Option<&'a Location>,
+    pub also_reset: bool,
+    pub values: Vec<String>,
+    pub location: Option<&'a Location>,
 }
 
 /// One line per finding in verbose mode. Otherwise findings that read the same
 /// ("Date and time — will be removed") are merged and their values joined, as
 /// are removed and reset findings of one kind, which would otherwise read like
 /// the same thing listed twice.
-fn lines<'a>(findings: &[&'a Finding], text: &Text, verbose: bool) -> Vec<Line<'a>> {
+pub fn lines<'a>(findings: &[&'a Finding], text: &Text, verbose: bool) -> Vec<Line<'a>> {
     let mut lines: Vec<Line<'a>> = Vec::new();
     for finding in findings {
         let value = text.value(finding);
@@ -271,7 +272,11 @@ fn merges(a: Disposition, b: Disposition) -> bool {
     a == b || (changed(a) && changed(b))
 }
 
-fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
+fn render_summary(
+    report: &RunReport,
+    settings: &Settings<'_>,
+    out: &mut dyn Write,
+) -> io::Result<()> {
     let text = settings.text;
     let summary = report.summary();
     let (command, dry_run) = match settings.mode {
@@ -312,7 +317,7 @@ fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) 
 }
 
 /// The findings `render_file` lists for a file.
-fn shown<'a>(file: &'a FileReport, settings: &Settings) -> Vec<&'a Finding> {
+fn shown<'a>(file: &'a FileReport, settings: &Settings<'_>) -> Vec<&'a Finding> {
     match file.outcome {
         Outcome::Verified if settings.verbosity != Verbosity::Verbose => Vec::new(),
         Outcome::RemainingMetadata => file
