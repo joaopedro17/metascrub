@@ -87,18 +87,25 @@ jobs:
         working-directory: crates/metascrub-gui/ui
       - run: cargo clippy -p metascrub-gui --all-targets --locked -- -D warnings
       - run: cargo test -p metascrub-gui --locked
-      # End to end: the real window, driven through WebDriver. The Windows
-      # runners come with Edge's WebDriver (EDGEWEBDRIVER).
+      # End to end: the real window, driven through WebDriver.
       - run: cargo install tauri-driver --locked --version 2.2.0
+      # Edge's WebDriver must match the WebView2 runtime exactly, and the
+      # runner's preinstalled one follows Edge instead, so fetch the match.
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $key = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+          $version = (Get-ItemProperty -Path $key).pv
+          Write-Output "WebView2 runtime $version"
+          Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" -OutFile edgedriver.zip
+          Expand-Archive edgedriver.zip -DestinationPath "$env:RUNNER_TEMP\edgedriver"
+          "METASCRUB_NATIVE_DRIVER=$env:RUNNER_TEMP\edgedriver\msedgedriver.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
       - if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
         env:
           METASCRUB_E2E: "1"
       - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $env:METASCRUB_NATIVE_DRIVER = Join-Path $env:EDGEWEBDRIVER "msedgedriver.exe"
-          cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+        run: cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
         env:
           METASCRUB_E2E: "1"
 

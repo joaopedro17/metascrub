@@ -128,18 +128,34 @@ impl Drop for Session {
     }
 }
 
+/// WebDriver explains failures in the body, so errors keep it.
+fn agent() -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .http_status_as_error(false)
+        .build()
+        .into()
+}
+
+fn value(path: &str, response: Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Value {
+    let mut response = response.unwrap_or_else(|e| panic!("{path}: {e}"));
+    let status = response.status();
+    let mut body = response
+        .body_mut()
+        .read_json::<Value>()
+        .unwrap_or(Value::Null);
+    assert!(status.is_success(), "{path}: {status}: {body}");
+    body["value"].take()
+}
+
 fn post(path: &str, body: Value) -> Value {
-    let mut response = ureq::post(&format!("{DRIVER}{path}"))
-        .send_json(body)
-        .unwrap_or_else(|e| panic!("POST {path}: {e}"));
-    response.body_mut().read_json::<Value>().unwrap()["value"].take()
+    value(
+        path,
+        agent().post(&format!("{DRIVER}{path}")).send_json(body),
+    )
 }
 
 fn get(path: &str) -> Value {
-    let mut response = ureq::get(&format!("{DRIVER}{path}"))
-        .call()
-        .unwrap_or_else(|e| panic!("GET {path}: {e}"));
-    response.body_mut().read_json::<Value>().unwrap()["value"].take()
+    value(path, agent().get(&format!("{DRIVER}{path}")).call())
 }
 
 fn start_driver(config: &Path) -> Driver {
