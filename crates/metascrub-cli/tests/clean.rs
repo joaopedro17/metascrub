@@ -665,8 +665,11 @@ fn clean_media_into(out: &Path) -> Vec<PathBuf> {
     originals
 }
 
-/// Cleaned videos and music must still play to the end, and photos still
-/// decode, with nothing moved: only trailing data makes a file shorter.
+/// Cleaned videos and music must decode to exactly the same frames and sound
+/// as the originals, and photos still decode, with nothing moved: only
+/// trailing data makes a file shorter. The original is decoded too, so a
+/// newer ffmpeg that rejects a fixture (Ubuntu 26.04's rejects the Opus in
+/// clean.webm) only needs to reject the cleaned copy the same way.
 /// Skipped when ffmpeg or heif-convert isn't installed, unless
 /// METASCRUB_REQUIRE_MEDIA_TOOLS is set (as in CI on Linux).
 #[test]
@@ -697,27 +700,73 @@ fn cleaned_media_still_play() {
             fs::metadata(&original).unwrap().len(),
             "{name}"
         );
-        let decoded = if name.ends_with(".heic") || name.ends_with(".avif") {
-            Command::new("heif-convert")
+        if name.ends_with(".heic") || name.ends_with(".avif") {
+            let decoded = Command::new("heif-convert")
                 .arg(&cleaned)
                 .arg(dir.path().join(format!("{name}.png")))
                 .output()
-        } else {
-            Command::new("ffmpeg")
-                .args(["-v", "error", "-xerror", "-i"])
-                .arg(&cleaned)
-                .args(["-f", "null", "-"])
-                .output()
+                .unwrap();
+            assert!(
+                decoded.status.success() && decoded.stderr.is_empty(),
+                "{name}: {}",
+                String::from_utf8_lossy(&decoded.stderr)
+            );
+            continue;
         }
-        .unwrap();
-        assert!(
-            decoded.status.success() && decoded.stderr.is_empty(),
-            "{name}: {}",
-            String::from_utf8_lossy(&decoded.stderr)
-        );
+        let before = frame_checksums(&original);
+        let after = frame_checksums(&cleaned);
+        if before.status.success() && before.stderr.is_empty() {
+            let frames = String::from_utf8_lossy(&before.stdout);
+            assert!(
+                frames.lines().any(|l| !l.starts_with('#')),
+                "{name}: no frames"
+            );
+            assert!(
+                after.status.success() && after.stderr.is_empty(),
+                "{name}: {}",
+                String::from_utf8_lossy(&after.stderr)
+            );
+        } else {
+            eprintln!(
+                "{name}: this ffmpeg can't decode the original either: {}",
+                String::from_utf8_lossy(&before.stderr)
+            );
+            assert_eq!(after.status.code(), before.status.code(), "{name}");
+            assert_eq!(ffmpeg_errors(&after), ffmpeg_errors(&before), "{name}");
+        }
+        assert!(before.stdout == after.stdout, "{name}: frames differ");
     }
     let verify = metascrub(&["verify".as_ref(), "-r".as_ref(), out.as_os_str()]);
     assert_eq!(verify.status.code(), Some(0), "{verify:?}");
+}
+
+/// A checksum of every decoded frame of picture and sound, stopping at the
+/// first decoding error. Cover art (removed by cleaning) isn't decoded.
+fn frame_checksums(path: &Path) -> Output {
+    Command::new("ffmpeg")
+        .args(["-v", "error", "-xerror", "-i"])
+        .arg(path)
+        .args(["-map", "0:V?", "-map", "0:a?", "-f", "framemd5", "-"])
+        .output()
+        .unwrap()
+}
+
+/// ffmpeg's errors without the file name and memory addresses, which differ
+/// between the original and the cleaned copy.
+fn ffmpeg_errors(output: &Output) -> Vec<String> {
+    String::from_utf8_lossy(&output.stderr)
+        .lines()
+        .map(|line| {
+            let line = line.split_once(": [").map_or(line, |(_, rest)| rest);
+            match line.split_once(" @ 0x") {
+                Some((codec, rest)) => {
+                    let rest = rest.trim_start_matches(|c: char| c.is_ascii_hexdigit());
+                    format!("{codec}{rest}")
+                }
+                None => line.to_owned(),
+            }
+        })
+        .collect()
 }
 
 /// Cleaned music must sound exactly the same: ffmpeg decodes the original
