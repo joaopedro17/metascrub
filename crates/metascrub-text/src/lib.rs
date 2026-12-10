@@ -8,9 +8,10 @@ use std::path::Path;
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
+use metascrub_core::Command;
 use metascrub_core::model::{
-    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, Risk,
-    SkipReason, Value,
+    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, Outcome, Risk,
+    RunReport, SkipReason, Value,
 };
 use unic_langid::LanguageIdentifier;
 
@@ -280,6 +281,80 @@ impl Text {
             FailureKind::Cancelled => "failure-cancelled",
             FailureKind::Incomplete => "failure-incomplete",
         })
+    }
+}
+
+impl Text {
+    /// The parts of the summary line, to be joined with ", ".
+    pub fn summary(&self, report: &RunReport, command: Command, dry_run: bool) -> Vec<String> {
+        let summary = report.summary();
+        let mut parts = match command {
+            Command::Verify => vec![self.get_with(
+                "summary-verified",
+                &[
+                    ("count", summary.verified.into()),
+                    ("remaining", summary.remaining_metadata.into()),
+                ],
+            )],
+            Command::Clean => {
+                let (cleaned, copied, removed) = if dry_run {
+                    (
+                        "summary-would-clean",
+                        "summary-would-copy",
+                        "summary-junk-would-remove",
+                    )
+                } else {
+                    ("summary-cleaned", "summary-copied", "summary-junk-removed")
+                };
+                let mut parts = vec![self.count(cleaned, summary.cleaned)];
+                if summary.copied > 0 {
+                    parts.push(self.count(copied, summary.copied));
+                }
+                if summary.removed > 0 {
+                    parts.push(self.count(removed, summary.removed));
+                }
+                parts
+            }
+            _ => {
+                let with_metadata = report
+                    .files
+                    .iter()
+                    .filter(|f| {
+                        f.outcome == Outcome::Inspected
+                            && f.findings
+                                .iter()
+                                .any(|finding| !finding.disposition.is_acceptable_after_cleaning())
+                    })
+                    .count();
+                vec![self.get_with(
+                    "summary-inspected",
+                    &[
+                        ("count", summary.inspected.into()),
+                        ("metadata", with_metadata.into()),
+                    ],
+                )]
+            }
+        };
+        if summary.skipped > 0 {
+            parts.push(self.count("summary-skipped", summary.skipped));
+        }
+        // Counted as failed in JSON, but nothing went wrong.
+        let decisions = report
+            .files
+            .iter()
+            .filter(|f| matches!(f.outcome, Outcome::NeedsDecision(_)))
+            .count();
+        if decisions > 0 {
+            parts.push(self.count("summary-decisions", decisions));
+        }
+        let failed = summary.failed.saturating_sub(decisions);
+        if failed > 0 {
+            parts.push(self.count("summary-failed", failed));
+        }
+        if summary.cancelled > 0 {
+            parts.push(self.count("summary-cancelled", summary.cancelled));
+        }
+        parts
     }
 }
 
