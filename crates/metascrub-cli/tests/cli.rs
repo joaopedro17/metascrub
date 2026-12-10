@@ -8,6 +8,7 @@ fn metascrub(args: &[&str]) -> Output {
         .args(args)
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .env("NO_COLOR", "1")
+        .env("METASCRUB_LANG", "en")
         .output()
         .unwrap()
 }
@@ -39,6 +40,7 @@ fn cleans_a_folder_recursively_into_a_mirrored_output() {
         Command::new(env!("CARGO_BIN_EXE_metascrub"))
             .args(args)
             .env("NO_COLOR", "1")
+            .env("METASCRUB_LANG", "en")
             .output()
             .unwrap()
     };

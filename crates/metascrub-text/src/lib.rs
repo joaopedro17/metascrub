@@ -1,60 +1,25 @@
-//! Every sentence a user reads. The core only returns codes.
+//! Every sentence a user reads, in English and Brazilian Portuguese. The core
+//! only returns codes; the wording lives in `locales/*.ftl` (Fluent).
 
+mod language;
+
+use std::fmt;
 use std::path::Path;
 
+use fluent_bundle::concurrent::FluentBundle;
+use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
 use metascrub_core::model::{
-    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, SkipReason,
-    Value,
+    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, Risk,
+    SkipReason, Value,
 };
+use unic_langid::LanguageIdentifier;
+
+pub use language::Language;
 
 const MAX_VALUE_CHARS: usize = 80;
 
-pub fn finding(kind: FindingKind) -> &'static str {
-    use FindingKind::*;
-    match kind {
-        GpsLocation => "Location where it was created",
-        PersonName => "A person's name (author, artist or owner)",
-        DeviceSerial => "Serial number of the camera or device",
-        FilePath => "A file path from the computer that made it",
-        DownloadUrl => "The web address it was downloaded from",
-        Thumbnail => "A small preview image (may show the original before cropping or edits)",
-        HiddenImage => "Extra hidden images (such as depth maps)",
-        TrailingData => "Hidden data added after the file's content (such as a Motion Photo video)",
-        TrackedChanges => "Tracked changes (may contain deleted text)",
-        Comment => "A comment",
-        EmbeddedFile => "Another file embedded inside it",
-        Macros => "Macros or scripts (programs that can run when the file is opened)",
-        EarlierVersions => "Earlier versions of the document (may include removed text)",
-        UnreadFile => {
-            "A file inside that MetaScrub can't read, kept as it is (it may still contain \
-             hidden information)"
-        }
-        SymbolicLink => "A shortcut (symbolic link) inside, kept and not followed",
-        FormData => "Values typed into form fields",
-        TextTrack => "Subtitles or chapter titles, which MetaScrub doesn't check",
-        HiddenContent => "Hidden content (hidden text, sheets or slides, or speaker notes)",
-        JunkFile => {
-            "A junk file left by the operating system (may hold thumbnails, file names \
-             or download addresses)"
-        }
-        Description => "A title, caption or keywords",
-        Organization => "A company or organization name",
-        CustomProperty => "A custom property (extra details added by a program or person)",
-        FileAttribute => "Extra data the file system stores with the file",
-        DeviceModel => "Make and model of a device (camera, phone, printer)",
-        Software => "Software or app used",
-        Timestamp => "Date and time",
-        FileName => "The file name (shows when it was made, or which phone or app made it)",
-        DocumentId => "A unique ID that can link copies of this file",
-        UnknownMetadata => "Metadata MetaScrub doesn't recognize",
-        ColorProfile => "Color profile",
-        Orientation => "Rotation setting",
-        CoverArt => "Cover picture (album or audiobook art)",
-        TechnicalInfo => "Technical details (encoding, settings, statistics)",
-        ExtensionMismatch => "The file name's extension doesn't match the real file type",
-        _ => "Other metadata",
-    }
-}
+const ENGLISH: &str = include_str!("../locales/en.ftl");
+const PORTUGUESE: &str = include_str!("../locales/pt-BR.ftl");
 
 /// When the action happens, relative to the command being run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,134 +32,292 @@ pub enum Tense {
     Past,
 }
 
-pub fn disposition(kind: FindingKind, disposition: Disposition, tense: Tense) -> &'static str {
-    match (disposition, tense) {
-        // Left alone only because the option that fixes them wasn't given.
-        (Disposition::Warn, _) if kind == FindingKind::JunkFile => {
-            "left alone: --remove-junk removes it"
-        }
-        (Disposition::Warn, _) if kind == FindingKind::FileName => {
-            "left alone: --rename replaces it"
-        }
-        (Disposition::Remove, Tense::Future) => "will be removed",
-        (Disposition::Remove, Tense::Conditional) => "would be removed",
-        (Disposition::Remove, Tense::Past) => "removed",
-        (Disposition::Normalize, Tense::Future) => "will be reset to a neutral value",
-        (Disposition::Normalize, Tense::Conditional) => "would be reset to a neutral value",
-        (Disposition::Normalize, Tense::Past) => "reset to a neutral value",
-        (Disposition::Keep(KeepReason::RequiredToRender), _) => "kept: needed to display correctly",
-        (Disposition::Keep(KeepReason::StandardColorProfile), _) => {
-            "kept: a standard profile that reveals nothing"
-        }
-        (Disposition::Keep(KeepReason::UserRequested), _) => "kept: you asked to keep it",
-        (Disposition::Keep(KeepReason::NotWritten), _) => "kept: no copy of this file is written",
-        (Disposition::Keep(KeepReason::RequiredToPlay), _) => {
-            "kept: needed to play correctly (length, seeking, volume, cue points or loops)"
-        }
-        (Disposition::Keep(KeepReason::PartOfImage), _) => {
-            "kept: part of the picture, shows nothing the picture doesn't"
-        }
-        (Disposition::Warn, _) => "can't be fixed automatically",
-        (Disposition::Blocks(_), _) => "needs your decision",
-    }
-}
-
-pub fn removed_or_reset(tense: Tense) -> &'static str {
-    match tense {
-        Tense::Future => "will be removed or reset to a neutral value",
-        Tense::Conditional => "would be removed or reset to a neutral value",
-        Tense::Past => "removed or reset to a neutral value",
-    }
-}
-
-pub const COPIED: &str = "copied without cleaning: MetaScrub can't read this type of file, \
-                          so it may still contain hidden information";
-pub const WOULD_COPY: &str = "would be copied without cleaning: MetaScrub can't read this type \
-                              of file, so it may still contain hidden information";
-pub const ATTRIBUTES_HINT: &str = "With --in-place or --output, MetaScrub removes what the \
-                                   file system stores with it, even though it can't read the file.";
-pub const JUNK_HINT: &str = "Junk files can be removed with --remove-junk, together with \
-                             --in-place or --output.";
-pub const NAME_HINT: &str = "File names that show a date, phone or app can be replaced with \
-                             neutral ones (like image-001.jpg) with --rename.";
-pub const REMOVED: &str = "removed: a junk file left by the operating system";
-pub const WOULD_REMOVE: &str = "would be removed: a junk file left by the operating system";
-pub const VERIFIED: &str = "no hidden metadata left";
-pub const LOG_WRITTEN: &str = "Diagnostic log written to";
-pub const LOG_NOT_CREATED: &str = "couldn't create the log file";
-pub const LOG_LEVEL: &str = "METASCRUB_LOG must be one of off, error, warn, info, debug or trace";
-pub const LOG_NAMES_HIDDEN: &str =
-    "File names are hidden: files are numbered. Add --show-values to include their names.";
-pub const LOG_NAMES_SHOWN: &str = "File names are included (--show-values).";
-pub const LOG_NO_VALUES: &str = "Metadata values are never written to this log.";
-pub const CHECKSUM: &str = "SHA-256";
-pub const CHECKSUM_BEFORE: &str = "SHA-256 before";
-pub const CHECKSUM_AFTER: &str = "SHA-256 after";
-pub const REMAINING: &str = "still contains hidden metadata";
-pub const LIMITATIONS: &str = "MetaScrub removes hidden metadata only. It can't remove what's \
-                               visible in a file (faces, places, text), and it doesn't make you anonymous.";
-
-/// What to do about a file that needs a decision.
-pub fn decision(decision: Decision) -> &'static str {
-    match decision {
-        Decision::TrackedChanges => {
-            "Tracked changes can hide deleted text. Clean again with --accept-changes \
-             (keep the text as it reads now) or --reject-changes (go back to the text \
-             before the changes)."
+impl Tense {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Future => "future",
+            Self::Conditional => "conditional",
+            Self::Past => "past",
         }
     }
 }
 
-pub fn value(finding: &Finding) -> Option<String> {
-    let text = match finding.value.as_ref()? {
-        Value::Text(text) => text.clone(),
-        Value::Integer(n) => match finding.kind {
-            FindingKind::Orientation => orientation(*n).to_owned(),
-            FindingKind::TechnicalInfo
-            | FindingKind::UnknownMetadata
-            | FindingKind::DocumentId
-            | FindingKind::CustomProperty => {
-                format!("{n} field{}", if *n == 1 { "" } else { "s" })
+/// The catalog for one language.
+pub struct Text {
+    language: Language,
+    bundle: FluentBundle<FluentResource>,
+}
+
+impl fmt::Debug for Text {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Text")
+            .field("language", &self.language)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Text {
+    pub fn new(language: Language) -> Self {
+        let source = match language {
+            Language::English => ENGLISH,
+            Language::Portuguese => PORTUGUESE,
+        };
+        let id: LanguageIdentifier = language.tag().parse().unwrap_or_default();
+        let mut bundle = FluentBundle::new_concurrent(vec![id]);
+        // Unicode isolation marks around values would reach terminals and
+        // copied reports as invisible characters.
+        bundle.set_use_isolating(false);
+        // Both catalogs are compiled in and checked by the tests below.
+        let resource = FluentResource::try_new(source.to_owned()).unwrap_or_else(|(r, _)| r);
+        let _ = bundle.add_resource(resource);
+        Self { language, bundle }
+    }
+
+    pub fn language(&self) -> Language {
+        self.language
+    }
+
+    /// A message without arguments.
+    pub fn get(&self, id: &str) -> String {
+        self.render(id, None)
+    }
+
+    /// A message with arguments; numbers choose the plural form.
+    pub fn get_with<'a>(&self, id: &str, args: &[(&'a str, FluentValue<'a>)]) -> String {
+        let mut fluent = FluentArgs::new();
+        for (name, value) in args {
+            fluent.set(*name, value.clone());
+        }
+        self.render(id, Some(&fluent))
+    }
+
+    pub fn count(&self, id: &str, count: usize) -> String {
+        self.get_with(id, &[("count", count.into())])
+    }
+
+    fn render(&self, id: &str, args: Option<&FluentArgs<'_>>) -> String {
+        let Some(pattern) = self.bundle.get_message(id).and_then(|m| m.value()) else {
+            debug_assert!(false, "no message `{id}`");
+            return id.to_owned();
+        };
+        let mut errors = Vec::new();
+        let text = self.bundle.format_pattern(pattern, args, &mut errors);
+        debug_assert!(errors.is_empty(), "message `{id}`: {errors:?}");
+        text.into_owned()
+    }
+
+    pub fn finding(&self, kind: FindingKind) -> String {
+        use FindingKind::*;
+        self.get(match kind {
+            GpsLocation => "finding-gps-location",
+            PersonName => "finding-person-name",
+            DeviceSerial => "finding-device-serial",
+            FilePath => "finding-file-path",
+            DownloadUrl => "finding-download-url",
+            Thumbnail => "finding-thumbnail",
+            HiddenImage => "finding-hidden-image",
+            TrailingData => "finding-trailing-data",
+            TrackedChanges => "finding-tracked-changes",
+            Comment => "finding-comment",
+            EmbeddedFile => "finding-embedded-file",
+            Macros => "finding-macros",
+            EarlierVersions => "finding-earlier-versions",
+            UnreadFile => "finding-unread-file",
+            SymbolicLink => "finding-symbolic-link",
+            FormData => "finding-form-data",
+            TextTrack => "finding-text-track",
+            HiddenContent => "finding-hidden-content",
+            JunkFile => "finding-junk-file",
+            Description => "finding-description",
+            Organization => "finding-organization",
+            CustomProperty => "finding-custom-property",
+            FileAttribute => "finding-file-attribute",
+            DeviceModel => "finding-device-model",
+            Software => "finding-software",
+            Timestamp => "finding-timestamp",
+            FileName => "finding-file-name",
+            DocumentId => "finding-document-id",
+            UnknownMetadata => "finding-unknown-metadata",
+            ColorProfile => "finding-color-profile",
+            Orientation => "finding-orientation",
+            CoverArt => "finding-cover-art",
+            TechnicalInfo => "finding-technical-info",
+            ExtensionMismatch => "finding-extension-mismatch",
+            _ => "finding-other",
+        })
+    }
+
+    pub fn risk(&self, risk: Risk) -> String {
+        self.get(match risk {
+            Risk::High => "risk-high",
+            Risk::Medium => "risk-medium",
+            _ => "risk-low",
+        })
+    }
+
+    pub fn disposition(&self, kind: FindingKind, disposition: Disposition, tense: Tense) -> String {
+        let id = match disposition {
+            // Left alone only because the option that fixes them wasn't given.
+            Disposition::Warn if kind == FindingKind::JunkFile => "disposition-junk-left",
+            Disposition::Warn if kind == FindingKind::FileName => "disposition-name-left",
+            Disposition::Remove => "disposition-remove",
+            Disposition::Normalize => "disposition-reset",
+            Disposition::Keep(KeepReason::RequiredToRender) => "disposition-keep-to-render",
+            Disposition::Keep(KeepReason::StandardColorProfile) => {
+                "disposition-keep-standard-profile"
             }
-            FindingKind::TrackedChanges => format!("{n} change{}", if *n == 1 { "" } else { "s" }),
-            FindingKind::EarlierVersions => {
-                format!("{n} earlier version{}", if *n == 1 { "" } else { "s" })
+            Disposition::Keep(KeepReason::UserRequested) => "disposition-keep-asked",
+            Disposition::Keep(KeepReason::NotWritten) => "disposition-keep-not-written",
+            Disposition::Keep(KeepReason::RequiredToPlay) => "disposition-keep-to-play",
+            Disposition::Keep(KeepReason::PartOfImage) => "disposition-keep-part-of-image",
+            Disposition::Warn => "disposition-warn",
+            Disposition::Blocks(_) => "disposition-blocks",
+        };
+        self.get_with(id, &[("tense", tense.key().into())])
+    }
+
+    pub fn removed_or_reset(&self, tense: Tense) -> String {
+        self.get_with(
+            "disposition-remove-or-reset",
+            &[("tense", tense.key().into())],
+        )
+    }
+
+    /// What to do about a file that needs a decision.
+    pub fn decision(&self, decision: Decision) -> String {
+        match decision {
+            Decision::TrackedChanges => self.get("decision-tracked-changes"),
+        }
+    }
+
+    pub fn value(&self, finding: &Finding) -> Option<String> {
+        let text = match finding.value.as_ref()? {
+            Value::Text(text) => text.clone(),
+            Value::Integer(n) => {
+                let id = match finding.kind {
+                    FindingKind::Orientation => return Some(self.orientation(*n)),
+                    FindingKind::TechnicalInfo
+                    | FindingKind::UnknownMetadata
+                    | FindingKind::DocumentId
+                    | FindingKind::CustomProperty => "value-fields",
+                    FindingKind::TrackedChanges => "value-changes",
+                    FindingKind::EarlierVersions => "value-earlier-versions",
+                    FindingKind::Macros => "value-scripts",
+                    _ => return Some(truncate(&n.to_string())),
+                };
+                self.get_with(id, &[("count", (*n).into())])
             }
-            FindingKind::Macros => format!("{n} script{}", if *n == 1 { "" } else { "s" }),
-            _ => n.to_string(),
-        },
-        Value::Coordinates {
-            latitude,
-            longitude,
-        } => format!("{latitude:.5}, {longitude:.5}"),
-        Value::Bytes(len) => size(*len),
-    };
-    Some(truncate(&text))
-}
+            // Always with a dot, so they can be pasted into a map.
+            Value::Coordinates {
+                latitude,
+                longitude,
+            } => format!("{latitude:.5}, {longitude:.5}"),
+            Value::Bytes(len) => self.size(*len),
+        };
+        Some(truncate(&text))
+    }
 
-fn orientation(value: i64) -> &'static str {
-    match value {
-        1 => "upright",
-        3 => "rotated 180°",
-        6 => "rotated 90° clockwise",
-        8 => "rotated 90° counterclockwise",
-        2 | 4 | 5 | 7 => "mirrored",
-        _ => "unknown",
+    fn orientation(&self, value: i64) -> String {
+        self.get(match value {
+            1 => "orientation-upright",
+            3 => "orientation-180",
+            6 => "orientation-clockwise",
+            8 => "orientation-counterclockwise",
+            2 | 4 | 5 | 7 => "orientation-mirrored",
+            _ => "orientation-unknown",
+        })
+    }
+
+    fn size(&self, bytes: u64) -> String {
+        const UNITS: [&str; 4] = ["bytes", "KB", "MB", "GB"];
+        let mut value = bytes as f64;
+        let mut unit = 0;
+        while value >= 1000.0 && unit < UNITS.len() - 1 {
+            value /= 1000.0;
+            unit += 1;
+        }
+        match (unit, UNITS.get(unit)) {
+            (0, _) | (_, None) => self.get_with("size-bytes", &[("count", bytes.into())]),
+            (_, Some(name)) => {
+                let number = format!("{value:.1}");
+                let number = match self.language {
+                    Language::English => number,
+                    Language::Portuguese => number.replace('.', ","),
+                };
+                format!("{number} {name}")
+            }
+        }
+    }
+
+    pub fn format(&self, format: FormatId) -> String {
+        self.get(format_id(format))
+    }
+
+    pub fn skip_reason(&self, reason: SkipReason, format: Option<FormatId>) -> String {
+        match (reason, format) {
+            (SkipReason::UnsupportedFormat, Some(FormatId::Compound)) => {
+                self.get("skip-old-office")
+            }
+            (SkipReason::UnsupportedFormat, Some(format)) => self.get_with(
+                "skip-unsupported",
+                &[("format", self.format(format).into())],
+            ),
+            (SkipReason::UnsupportedFormat, None) => self.get("skip-unknown"),
+            (SkipReason::NotRegularFile, _) => self.get("skip-not-regular"),
+            (SkipReason::SymbolicLink, _) => self.get("skip-symbolic-link"),
+            (SkipReason::AlreadyCleaned, _) => self.get("skip-already-cleaned"),
+            (SkipReason::Encrypted, _) => self.get("skip-encrypted"),
+        }
+    }
+
+    pub fn failure(&self, kind: FailureKind) -> String {
+        self.get(match kind {
+            FailureKind::Io => "failure-io",
+            FailureKind::Malformed => "failure-malformed",
+            FailureKind::LimitExceeded => "failure-limit",
+            FailureKind::Unsupported => "failure-unsupported",
+            FailureKind::UnsafePath => "failure-unsafe-path",
+            FailureKind::Cancelled => "failure-cancelled",
+            FailureKind::Incomplete => "failure-incomplete",
+        })
     }
 }
 
-fn size(bytes: u64) -> String {
-    const UNITS: [&str; 4] = ["bytes", "KB", "MB", "GB"];
-    let mut value = bytes as f64;
-    let mut unit = 0;
-    while value >= 1000.0 && unit < UNITS.len() - 1 {
-        value /= 1000.0;
-        unit += 1;
-    }
-    match (unit, UNITS.get(unit)) {
-        (0, _) => format!("{bytes} bytes"),
-        (_, Some(name)) => format!("{value:.1} {name}"),
-        _ => format!("{bytes} bytes"),
+fn format_id(format: FormatId) -> &'static str {
+    match format {
+        FormatId::Jpeg => "format-jpeg",
+        FormatId::Png => "format-png",
+        FormatId::Webp => "format-webp",
+        FormatId::Pdf => "format-pdf",
+        FormatId::Docx => "format-docx",
+        FormatId::Xlsx => "format-xlsx",
+        FormatId::Pptx => "format-pptx",
+        FormatId::Zip => "format-zip",
+        FormatId::Tar => "format-tar",
+        FormatId::Gzip => "format-gzip",
+        FormatId::Mp4 => "format-mp4",
+        FormatId::Mov => "format-mov",
+        FormatId::M4a => "format-m4a",
+        FormatId::Mp3 => "format-mp3",
+        FormatId::Flac => "format-flac",
+        FormatId::Ogg => "format-ogg",
+        FormatId::Gif => "format-gif",
+        FormatId::Bmp => "format-bmp",
+        FormatId::Tiff => "format-tiff",
+        FormatId::Dng => "format-dng",
+        FormatId::Mkv => "format-mkv",
+        FormatId::Webm => "format-webm",
+        FormatId::Odt => "format-odt",
+        FormatId::Ods => "format-ods",
+        FormatId::Odp => "format-odp",
+        FormatId::Odg => "format-odg",
+        FormatId::Epub => "format-epub",
+        FormatId::Wav => "format-wav",
+        FormatId::Heic => "format-heic",
+        FormatId::Avif => "format-avif",
+        FormatId::Compound => "format-compound",
+        FormatId::Folder => "format-folder",
+        _ => "format-file",
     }
 }
 
@@ -231,90 +354,75 @@ fn truncate(text: &str) -> String {
     short
 }
 
-pub fn format(format: FormatId) -> &'static str {
-    match format {
-        FormatId::Jpeg => "JPEG image",
-        FormatId::Png => "PNG image",
-        FormatId::Webp => "WebP image",
-        FormatId::Pdf => "PDF document",
-        FormatId::Docx => "Word document",
-        FormatId::Xlsx => "Excel workbook",
-        FormatId::Pptx => "PowerPoint presentation",
-        FormatId::Zip => "ZIP archive",
-        FormatId::Tar => "TAR archive",
-        FormatId::Gzip => "gzip-compressed file",
-        FormatId::Mp4 => "MP4 video",
-        FormatId::Mov => "QuickTime video",
-        FormatId::M4a => "MPEG-4 audio",
-        FormatId::Mp3 => "MP3 audio",
-        FormatId::Flac => "FLAC audio",
-        FormatId::Ogg => "Ogg audio",
-        FormatId::Gif => "GIF image",
-        FormatId::Bmp => "BMP image",
-        FormatId::Tiff => "TIFF image",
-        FormatId::Dng => "DNG raw photo",
-        FormatId::Mkv => "Matroska video",
-        FormatId::Webm => "WebM video",
-        FormatId::Odt => "OpenDocument text",
-        FormatId::Ods => "OpenDocument spreadsheet",
-        FormatId::Odp => "OpenDocument presentation",
-        FormatId::Odg => "OpenDocument drawing",
-        FormatId::Epub => "EPUB e-book",
-        FormatId::Wav => "WAV audio",
-        FormatId::Heic => "HEIC image",
-        FormatId::Avif => "AVIF image",
-        FormatId::Compound => "old-format or password-protected Office file",
-        FormatId::Folder => "folder",
-        _ => "file",
-    }
-}
-
-pub fn skip_reason(reason: SkipReason, format: Option<FormatId>) -> String {
-    match (reason, format) {
-        (SkipReason::UnsupportedFormat, Some(FormatId::Compound)) => {
-            "old-format (.doc, .xls, .ppt) and password-protected Office files aren't supported"
-                .into()
-        }
-        (SkipReason::UnsupportedFormat, Some(format)) => {
-            format!("{} files aren't supported yet", self::format(format))
-        }
-        (SkipReason::UnsupportedFormat, None) => "MetaScrub can't read this type of file".into(),
-        (SkipReason::NotRegularFile, _) => "not a regular file".into(),
-        (SkipReason::SymbolicLink, _) => "it's a shortcut (symbolic link), not followed".into(),
-        (SkipReason::AlreadyCleaned, _) => "looks already cleaned".into(),
-        (SkipReason::Encrypted, _) => "it's encrypted".into(),
-    }
-}
-
-pub fn failure(kind: FailureKind) -> &'static str {
-    match kind {
-        FailureKind::Io => "couldn't read the file",
-        FailureKind::Malformed => "the file is damaged or not what it claims to be",
-        FailureKind::LimitExceeded => "the file exceeds MetaScrub's safety limits",
-        FailureKind::Unsupported => {
-            "the file uses a feature MetaScrub can't handle safely, so it was left alone"
-        }
-        FailureKind::UnsafePath => {
-            "it contains a file whose path leads outside it (like ../), which could \
-             overwrite other files when extracted, so it was left alone"
-        }
-        FailureKind::Cancelled => "cancelled before it finished",
-        FailureKind::Incomplete => {
-            "MetaScrub checked the cleaned copy and it still had hidden information, so \
-             nothing was written. This is a bug in MetaScrub; please report it"
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
+    use fluent_syntax::ast::Entry;
+
     use super::*;
+
+    fn message_ids(source: &str) -> BTreeSet<String> {
+        let resource = match FluentResource::try_new(source.to_owned()) {
+            Ok(resource) => resource,
+            Err((_, errors)) => panic!("catalog doesn't parse: {errors:?}"),
+        };
+        resource
+            .entries()
+            .filter_map(|entry| match entry {
+                Entry::Message(message) => Some(message.id.name.to_owned()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn both_languages_have_the_same_messages() {
+        let english = message_ids(ENGLISH);
+        let portuguese = message_ids(PORTUGUESE);
+        assert!(!english.is_empty());
+        assert_eq!(
+            english.difference(&portuguese).collect::<Vec<_>>(),
+            Vec::<&String>::new(),
+            "missing in pt-BR.ftl"
+        );
+        assert_eq!(
+            portuguese.difference(&english).collect::<Vec<_>>(),
+            Vec::<&String>::new(),
+            "missing in en.ftl"
+        );
+    }
+
+    #[test]
+    fn plurals_follow_each_language() {
+        let en = Text::new(Language::English);
+        let pt = Text::new(Language::Portuguese);
+        assert_eq!(en.count("summary-cleaned", 1), "1 file cleaned");
+        assert_eq!(en.count("summary-cleaned", 0), "0 files cleaned");
+        assert_eq!(pt.count("summary-cleaned", 1), "1 arquivo limpo");
+        // In Portuguese 0 takes the singular form unless the catalog says otherwise.
+        assert_eq!(pt.count("summary-cleaned", 0), "0 arquivos limpos");
+        assert_eq!(pt.count("summary-cleaned", 2), "2 arquivos limpos");
+    }
+
+    #[test]
+    fn values_are_not_wrapped_in_invisible_marks() {
+        let text = Text::new(Language::English);
+        let message = text.get_with("error-folder", &[("path", "photos".into())]);
+        assert_eq!(
+            message,
+            "'photos' is a folder. Use -r to process folders and everything inside them."
+        );
+    }
 
     #[test]
     fn formats_sizes_for_people() {
-        assert_eq!(size(512), "512 bytes");
-        assert_eq!(size(12_345), "12.3 KB");
-        assert_eq!(size(3_400_000), "3.4 MB");
+        let en = Text::new(Language::English);
+        let pt = Text::new(Language::Portuguese);
+        assert_eq!(en.size(512), "512 bytes");
+        assert_eq!(en.size(12_345), "12.3 KB");
+        assert_eq!(en.size(3_400_000), "3.4 MB");
+        assert_eq!(pt.size(12_345), "12,3 KB");
     }
 
     #[test]

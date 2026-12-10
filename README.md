@@ -68,6 +68,8 @@ Before a cleaned file is kept, MetaScrub reads it back the way `verify` does. If
 
 Reports hide metadata values so they're safe to share; `--show-values` shows them. `--json` prints machine-readable output, `-v` shows where in the file each finding is, and `-q` prints only problems and the summary. `--checksums` adds the SHA-256 of each file read and each file written, so you can show exactly which file you shared.
 
+Reports are in English or Brazilian Portuguese, following your system's language (on Windows, the display language); other languages get English. To choose, set `METASCRUB_LANG` to `en` or `pt-BR`. `--json`, `--help`, the manual pages and the diagnostic log are always in English.
+
 ### What is removed and what is kept
 
 | Format | Removed | Kept |

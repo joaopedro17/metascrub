@@ -1,0 +1,1281 @@
+$ metascrub inspect -v --show-values fixtures/generated/archive/app.jar fixtures/generated/archive/bomb.zip fixtures/generated/archive/deep.zip fixtures/generated/archive/encrypted.zip fixtures/generated/archive/photos.tar fixtures/generated/archive/photos.tar.gz fixtures/generated/archive/photos.zip fixtures/generated/archive/traversal.tar fixtures/generated/archive/traversal.zip fixtures/generated/audio/appended.mp3 fixtures/generated/audio/chained.opus fixtures/generated/audio/clean.flac fixtures/generated/audio/clean.mp3 fixtures/generated/audio/clean.ogg fixtures/generated/audio/clean.opus fixtures/generated/audio/clean.wav fixtures/generated/audio/compressed.wav fixtures/generated/audio/footer.mp3 fixtures/generated/audio/gain.opus fixtures/generated/audio/id3.flac fixtures/generated/audio/plain.flac fixtures/generated/audio/rf64.wav fixtures/generated/audio/sampler.wav fixtures/generated/audio/spliced.flac fixtures/generated/audio/spliced.mp3 fixtures/generated/audio/spliced.ogg fixtures/generated/audio/tagged.flac fixtures/generated/audio/tagged.mp3 fixtures/generated/audio/tagged.ogg fixtures/generated/audio/tagged.opus fixtures/generated/audio/tagged.wav fixtures/generated/bmp/calibrated.bmp fixtures/generated/bmp/clean.bmp fixtures/generated/bmp/linked.bmp fixtures/generated/bmp/padded.bmp fixtures/generated/bmp/srgb.bmp fixtures/generated/ebook/book.epub fixtures/generated/ebook/drm.epub fixtures/generated/ebook/legacy.epub fixtures/generated/gif/animated.gif fixtures/generated/gif/clean.gif fixtures/generated/gif/icc.gif fixtures/generated/gif/tagged.gif fixtures/generated/jpeg/camera.jpg fixtures/generated/jpeg/clean.jpg fixtures/generated/jpeg/comment.jpg fixtures/generated/jpeg/icc-custom.jpg fixtures/generated/jpeg/icc-standard.jpg fixtures/generated/jpeg/jpeg-named.png fixtures/generated/jpeg/motion-photo.jpg fixtures/generated/jpeg/multi-picture.jpg fixtures/generated/jpeg/truncated.jpg fixtures/generated/jpeg/ultra-hdr.jpg fixtures/generated/jpeg/unknown-segment.jpg fixtures/generated/jpeg/xmp-iptc.jpg fixtures/generated/media/camera.avif fixtures/generated/media/camera.heic fixtures/generated/media/clean.avif fixtures/generated/media/clean.mp4 fixtures/generated/media/clean.webm fixtures/generated/media/iphone.mov fixtures/generated/media/live.webm fixtures/generated/media/movie.mkv fixtures/generated/media/phone.mp4 fixtures/generated/media/trailing.mp4 fixtures/generated/media/voice.m4a fixtures/generated/media/xmp.avif fixtures/generated/office/budget.ods fixtures/generated/office/budget.xlsx fixtures/generated/office/clean.docx fixtures/generated/office/clean.odt fixtures/generated/office/comments.docx fixtures/generated/office/comments.odt fixtures/generated/office/comments.xlsx fixtures/generated/office/linked.xlsx fixtures/generated/office/plans.odp fixtures/generated/office/report.docx fixtures/generated/office/report.odt fixtures/generated/office/signed.odt fixtures/generated/office/tracked-changes.docx fixtures/generated/office/tracked-changes.odt fixtures/generated/other/archive.zip fixtures/generated/other/legacy.doc fixtures/generated/other/notes.txt fixtures/generated/pdf/attachments.pdf fixtures/generated/pdf/clean.pdf fixtures/generated/pdf/comments.pdf fixtures/generated/pdf/encrypted.pdf fixtures/generated/pdf/form.pdf fixtures/generated/pdf/report.pdf fixtures/generated/png/bad-checksum.png fixtures/generated/png/clean.png fixtures/generated/png/exif.png fixtures/generated/png/icc.png fixtures/generated/png/text-chunks.png fixtures/generated/png/trailing.png fixtures/generated/tiff/bigtiff.tif fixtures/generated/tiff/camera.dng fixtures/generated/tiff/clean.dng fixtures/generated/tiff/clean.tif fixtures/generated/tiff/deflate.tif fixtures/generated/tiff/geotiff.tif fixtures/generated/tiff/icc.tif fixtures/generated/tiff/jpeg.tif fixtures/generated/tiff/layers.tif fixtures/generated/tiff/pages.tif fixtures/generated/tiff/rotated.tif fixtures/generated/tiff/srgb.tif fixtures/generated/tiff/tagged.tif fixtures/generated/webp/animated.webp fixtures/generated/webp/camera.webp fixtures/generated/webp/clean.webp fixtures/generated/webp/icc.webp fixtures/generated/webp/trailing.webp fixtures/generated/webp/truncated.webp
+exit: 1
+
+fixtures/generated/archive/app.jar ignorado: o MetaScrub não consegue ler este tipo de arquivo
+
+fixtures/generated/archive/bomb.zip falhou: o arquivo passa dos limites de segurança do MetaScrub
+  larger than the 815600-byte limit
+
+fixtures/generated/archive/deep.zip (arquivo ZIP)
+  Risco médio
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): nested.zip — não dá para corrigir automaticamente [nested.zip > nested.zip > nested.zip > nested.zip]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [nested.zip > nested.zip > nested.zip > ZIP > Dates]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [nested.zip > nested.zip > ZIP > Dates]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [nested.zip > ZIP > Dates]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > Dates]
+
+fixtures/generated/archive/encrypted.zip ignorado: está criptografado
+
+fixtures/generated/archive/photos.tar (arquivo TAR)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Thumbnail]
+    • Um caminho de arquivo do computador que o criou: file:///C:\Users\jane.doe\AppData\Roaming\Microsoft\Templates\Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > word/_rels/settings.xml.rels > attachedTemplate]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastModifiedBy]
+    • Nome de uma pessoa (autor, artista ou proprietário): Richard Miles — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Manager]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > docProps/thumbnail.jpeg]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/people.xml]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Thumbnail]
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza vai remover [Holiday/._notes.txt]
+    • O endereço da internet de onde foi baixado: https://photos.example.com/jane/IMG_20260314_092652.jpg — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > File system > user.xdg.origin.url]
+    • Nome de uma pessoa (autor, artista ou proprietário): jane — a limpeza vai remover [TAR > Owner]
+    • Nome de uma pessoa (autor, artista ou proprietário): staff — a limpeza vai remover [TAR > Owner]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > LensModel]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [Holiday/itinerary.docx > ZIP > File dates]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > title]
+    • Um título, legenda ou palavras-chave: Finance — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > subject]
+    • Um título, legenda ou palavras-chave: confidential, acme — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > keywords]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > description]
+    • Data e hora: 2026-03-13T17:02:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastPrinted]
+    • Data e hora: 2026-03-10T08:15:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > created]
+    • Data e hora: 2026-03-14T09:26:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > modified]
+    • Programa ou aplicativo usado: Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Template]
+    • Programa ou aplicativo usado: Microsoft Office Word — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Application]
+    • Nome de uma empresa ou organização: Fictional Ltd — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Company]
+    • Programa ou aplicativo usado: 16.0000 — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > AppVersion]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Client]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Falcon — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Project]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 164 bytes — a limpeza vai remover [Holiday/itinerary.docx > customXml/item1.xml]
+    • Um ID único que pode ligar cópias deste arquivo: 5 campos — a limpeza vai remover [Holiday/itinerary.docx > word/document.xml > rsid]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 1 campo — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docVars]
+    • Um ID único que pode ligar cópias deste arquivo: 3 campos — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > rsids]
+    • Um ID único que pode ligar cópias deste arquivo: {3F2504E0-4F89-11D3-9A0C-0305E82C3301} — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docId]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > LensModel]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/notes.txt — não dá para corrigir automaticamente [Holiday/notes.txt]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/upload.sh — não dá para corrigir automaticamente [Holiday/upload.sh]
+    • Um atalho (link simbólico) interno, mantido e não seguido: IMG_20260314_092652.jpg — não dá para corrigir automaticamente [Holiday/latest.jpg]
+    • Data e hora — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > PAX > atime]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [TAR > Dates]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/IMG_20260314_092652.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > revision]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 4 campos — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 campos — a limpeza vai remover [TAR > Owner IDs]
+
+fixtures/generated/archive/photos.tar.gz (arquivo compactado com gzip)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou: photos.tar — a limpeza vai remover [gzip > File name]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Thumbnail]
+    • Um caminho de arquivo do computador que o criou: file:///C:\Users\jane.doe\AppData\Roaming\Microsoft\Templates\Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > word/_rels/settings.xml.rels > attachedTemplate]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastModifiedBy]
+    • Nome de uma pessoa (autor, artista ou proprietário): Richard Miles — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Manager]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > docProps/thumbnail.jpeg]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/people.xml]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Thumbnail]
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza vai remover [Holiday/._notes.txt]
+    • O endereço da internet de onde foi baixado: https://photos.example.com/jane/IMG_20260314_092652.jpg — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > File system > user.xdg.origin.url]
+    • Nome de uma pessoa (autor, artista ou proprietário): jane — a limpeza vai remover [TAR > Owner]
+    • Nome de uma pessoa (autor, artista ou proprietário): staff — a limpeza vai remover [TAR > Owner]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [gzip > Date]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > LensModel]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [Holiday/itinerary.docx > ZIP > File dates]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > title]
+    • Um título, legenda ou palavras-chave: Finance — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > subject]
+    • Um título, legenda ou palavras-chave: confidential, acme — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > keywords]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > description]
+    • Data e hora: 2026-03-13T17:02:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastPrinted]
+    • Data e hora: 2026-03-10T08:15:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > created]
+    • Data e hora: 2026-03-14T09:26:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > modified]
+    • Programa ou aplicativo usado: Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Template]
+    • Programa ou aplicativo usado: Microsoft Office Word — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Application]
+    • Nome de uma empresa ou organização: Fictional Ltd — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Company]
+    • Programa ou aplicativo usado: 16.0000 — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > AppVersion]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Client]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Falcon — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Project]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 164 bytes — a limpeza vai remover [Holiday/itinerary.docx > customXml/item1.xml]
+    • Um ID único que pode ligar cópias deste arquivo: 5 campos — a limpeza vai remover [Holiday/itinerary.docx > word/document.xml > rsid]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 1 campo — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docVars]
+    • Um ID único que pode ligar cópias deste arquivo: 3 campos — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > rsids]
+    • Um ID único que pode ligar cópias deste arquivo: {3F2504E0-4F89-11D3-9A0C-0305E82C3301} — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docId]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > LensModel]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/notes.txt — não dá para corrigir automaticamente [Holiday/notes.txt]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/upload.sh — não dá para corrigir automaticamente [Holiday/upload.sh]
+    • Um atalho (link simbólico) interno, mantido e não seguido: IMG_20260314_092652.jpg — não dá para corrigir automaticamente [Holiday/latest.jpg]
+    • Data e hora — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > PAX > atime]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [TAR > Dates]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/IMG_20260314_092652.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > revision]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 4 campos — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 campos — a limpeza vai remover [TAR > Owner IDs]
+
+fixtures/generated/archive/photos.zip (arquivo ZIP)
+  Risco alto
+    • Um comentário: Holiday photos, sent by Jane Doe — a limpeza vai remover [ZIP > Comment]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Thumbnail]
+    • Um caminho de arquivo do computador que o criou: file:///C:\Users\jane.doe\AppData\Roaming\Microsoft\Templates\Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > word/_rels/settings.xml.rels > attachedTemplate]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastModifiedBy]
+    • Nome de uma pessoa (autor, artista ou proprietário): Richard Miles — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Manager]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > docProps/thumbnail.jpeg]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/people.xml]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Thumbnail]
+    • Um comentário: draft from Jane — a limpeza vai remover [Holiday/notes.txt > Comment]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > tEXt > Author]
+    • Um comentário: Picture of our new flat — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > zTXt > Comment]
+    • Local onde foi criado: Paris — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > stRef:filePath]
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza vai remover [Holiday/.DS_Store]
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza vai remover [__MACOSX/Holiday/._IMG_20260314_092652.jpg]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF > LensModel]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [Holiday/itinerary.docx > ZIP > File dates]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > title]
+    • Um título, legenda ou palavras-chave: Finance — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > subject]
+    • Um título, legenda ou palavras-chave: confidential, acme — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > keywords]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > description]
+    • Data e hora: 2026-03-13T17:02:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > lastPrinted]
+    • Data e hora: 2026-03-10T08:15:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > created]
+    • Data e hora: 2026-03-14T09:26:00Z — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > modified]
+    • Programa ou aplicativo usado: Report.dotx — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Template]
+    • Programa ou aplicativo usado: Microsoft Office Word — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Application]
+    • Nome de uma empresa ou organização: Fictional Ltd — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > Company]
+    • Programa ou aplicativo usado: 16.0000 — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml > AppVersion]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Client]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Falcon — a limpeza vai remover [Holiday/itinerary.docx > docProps/custom.xml > Project]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 164 bytes — a limpeza vai remover [Holiday/itinerary.docx > customXml/item1.xml]
+    • Um ID único que pode ligar cópias deste arquivo: 5 campos — a limpeza vai remover [Holiday/itinerary.docx > word/document.xml > rsid]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 1 campo — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docVars]
+    • Um ID único que pode ligar cópias deste arquivo: 3 campos — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > rsids]
+    • Um ID único que pode ligar cópias deste arquivo: {3F2504E0-4F89-11D3-9A0C-0305E82C3301} — a limpeza vai remover [Holiday/itinerary.docx > word/settings.xml > docId]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > LensModel]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/notes.txt — não dá para corrigir automaticamente [Holiday/notes.txt]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > tEXt > Software]
+    • Data e hora: Sat, 14 Mar 2026 09:26:53 +0100 — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > tEXt > Creation Time]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp]
+    • Data e hora: 2026-03-14 08:26:53 UTC — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > tIME]
+    • Metadados que o MetaScrub não reconhece: 19 bytes — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > prVt]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [Holiday/screens.zip > ZIP > Dates]
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): Holiday/upload.sh — não dá para corrigir automaticamente [Holiday/upload.sh]
+    • Um atalho (link simbólico) interno, mantido e não seguido: IMG_20260314_092652.jpg — não dá para corrigir automaticamente [Holiday/latest.jpg]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > Dates]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/IMG_20260314_092652.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/IMG_20260314_092652.jpg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [Holiday/itinerary.docx > docProps/core.xml > revision]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 4 campos — a limpeza vai remover [Holiday/itinerary.docx > docProps/app.xml]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Holiday/itinerary.docx > word/media/image1.jpeg > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG > iTXt > XML:com.adobe.xmp]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [Holiday/screens.zip > screenshot.png > PNG]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 9 campos — a limpeza vai remover [ZIP > Owner IDs]
+
+fixtures/generated/archive/traversal.tar falhou: ele contém um arquivo cujo caminho leva para fora dele (como ../), o que poderia sobrescrever outros arquivos ao extrair, então ficou como está
+  unsafe path ../../evil.txt
+
+fixtures/generated/archive/traversal.zip falhou: ele contém um arquivo cujo caminho leva para fora dele (como ../), o que poderia sobrescrever outros arquivos ao extrair, então ficou como está
+  unsafe path ../../evil.txt
+
+fixtures/generated/audio/appended.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [APEv2 > Artist]
+    • Um comentário: Call with the lawyer — a limpeza vai remover [APEv2 > Comment]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v1 > Artist]
+  Risco médio
+    • Um título, legenda ou palavras-chave: 57 bytes — a limpeza vai remover [Lyrics3]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v1 > Title]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): Lavf lame — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [Xing]
+    • Imagem de capa (do álbum ou do audiolivro): 14 bytes — a limpeza vai remover [APEv2 > Cover Art (Front)]
+
+fixtures/generated/audio/chained.opus falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: several Ogg streams one after another
+
+fixtures/generated/audio/clean.flac (áudio FLAC)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.mp3 (áudio MP3)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): Lavf lame — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [Xing]
+
+fixtures/generated/audio/clean.ogg (áudio Ogg)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.opus (áudio Ogg)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.wav (áudio WAV)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/compressed.wav (áudio WAV)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [LIST INFO > IART]
+    • Um comentário: Recorded at home — a limpeza vai remover [LIST INFO > ICMT]
+  Risco médio
+    • Data e hora: 2026-03-14 — a limpeza vai remover [LIST INFO > ICRD]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [LIST INFO > INAM]
+
+fixtures/generated/audio/footer.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v2.4 > TPE1]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v2.4 > TIT2]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): Lavf lame — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [Xing]
+
+fixtures/generated/audio/gain.opus (áudio Ogg)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): -3.00 dB — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [OpusHead > Output gain]
+
+fixtures/generated/audio/id3.flac (áudio FLAC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane — a limpeza vai remover [ID3v2.3 > TPE1]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v1 > Artist]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v1 > Title]
+
+fixtures/generated/audio/plain.flac (áudio FLAC)
+  Risco médio
+    • Programa ou aplicativo usado: ffmpeg — a limpeza vai remover [Vorbis comment > vendor]
+
+fixtures/generated/audio/rf64.wav falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: WAV files over 4 GB (RF64)
+
+fixtures/generated/audio/sampler.wav (áudio WAV)
+  Risco alto
+    • Um comentário: Retake, Jane was late — a limpeza vai remover [LIST adtl > note]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [XMP > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane — a limpeza vai remover [ID3v2.3 > TPE1]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v1 > Artist]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 71, 94 — a limpeza vai trocar por um valor neutro [smpl > Manufacturer and product]
+    • Data e hora: 25, 152181248 — a limpeza vai trocar por um valor neutro [smpl > SMPTE offset]
+    • Um título, legenda ou palavras-chave: Chorus — a limpeza vai remover [LIST adtl > labl]
+    • Metadados que o MetaScrub não reconhece: 86 bytes — a limpeza vai remover [iXML]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v1 > Title]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 28 bytes — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [cue]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 60 bytes — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [smpl]
+
+fixtures/generated/audio/spliced.flac falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: data that isn't sound in the FLAC stream, which could hold anything
+
+fixtures/generated/audio/spliced.mp3 falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: data that isn't sound between the MP3 frames, which could hold anything
+
+fixtures/generated/audio/spliced.ogg falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: data that isn't sound in the Ogg stream, which could hold anything
+
+fixtures/generated/audio/tagged.flac (áudio FLAC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Vorbis comment > ARTIST]
+  Risco médio
+    • Programa ou aplicativo usado: ffmpeg — a limpeza vai remover [Vorbis comment > vendor]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [Vorbis comment > TITLE]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [Vorbis comment > DATE]
+    • Um título, legenda ou palavras-chave: Recorded at home — a limpeza vai remover [Vorbis comment > DESCRIPTION]
+  Risco baixo
+    • Imagem de capa (do álbum ou do audiolivro): 1,2 KB — a limpeza vai remover [Picture]
+    • Detalhes técnicos (codificação, configurações, estatísticas): -6.20 dB — a limpeza vai remover [Vorbis comment > REPLAYGAIN_TRACK_GAIN]
+
+fixtures/generated/audio/tagged.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v2.3 > TPE1]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [ID3v1 > Artist]
+    • Um comentário: Recorded at home — a limpeza vai remover [ID3v1 > Comment]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v2.3 > TIT2]
+    • Um título, legenda ou palavras-chave: Summer recordings — a limpeza vai remover [ID3v2.3 > TALB]
+    • Data e hora: 2026 — a limpeza vai remover [ID3v2.3 > TYER]
+    • Data e hora: 1403 — a limpeza vai remover [ID3v2.3 > TDAT]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): comment: Recorded at home — a limpeza vai remover [ID3v2.3 > TXXX]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [ID3v1 > Title]
+    • Um título, legenda ou palavras-chave: Summer recordings — a limpeza vai remover [ID3v1 > Album]
+    • Data e hora: 2026 — a limpeza vai remover [ID3v1 > Year]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): REPLAYGAIN_TRACK_GAIN: -6.20 dB — a limpeza vai remover [ID3v2.3 > TXXX]
+    • Imagem de capa (do álbum ou do audiolivro): 1,2 KB — a limpeza vai remover [ID3v2.3 > APIC]
+    • Detalhes técnicos (codificação, configurações, estatísticas): Lavf lame — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops) [Xing]
+
+fixtures/generated/audio/tagged.ogg (áudio Ogg)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Vorbis comment > ARTIST]
+  Risco médio
+    • Programa ou aplicativo usado: ffmpeg — a limpeza vai remover [Vorbis comment > vendor]
+    • Programa ou aplicativo usado: Lavc libvorbis — a limpeza vai remover [Vorbis comment > ENCODER]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [Vorbis comment > TITLE]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [Vorbis comment > DATE]
+    • Um título, legenda ou palavras-chave: Recorded at home — a limpeza vai remover [Vorbis comment > DESCRIPTION]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): -6.20 dB — a limpeza vai remover [Vorbis comment > REPLAYGAIN_TRACK_GAIN]
+    • Imagem de capa (do álbum ou do audiolivro): 64 bytes — a limpeza vai remover [Vorbis comment > METADATA_BLOCK_PICTURE]
+
+fixtures/generated/audio/tagged.opus (áudio Ogg)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OpusTags > ARTIST]
+  Risco médio
+    • Programa ou aplicativo usado: ffmpeg — a limpeza vai remover [OpusTags > vendor]
+    • Programa ou aplicativo usado: Lavc libopus — a limpeza vai remover [OpusTags > ENCODER]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [OpusTags > TITLE]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [OpusTags > DATE]
+    • Um título, legenda ou palavras-chave: Recorded at home — a limpeza vai remover [OpusTags > DESCRIPTION]
+
+fixtures/generated/audio/tagged.wav (áudio WAV)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [bext > Originator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [LIST INFO > IART]
+    • Um comentário: Recorded at home — a limpeza vai remover [LIST INFO > ICMT]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Interview — a limpeza vai remover [bext > Description]
+    • Um ID único que pode ligar cópias deste arquivo: ZOOMH5_SN12345 — a limpeza vai remover [bext > OriginatorReference]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [bext > OriginationDate]
+    • Data e hora: 1587600000 — a limpeza vai remover [bext > TimeReference]
+    • Programa ou aplicativo usado: A=PCM,F=44100,W=16,M=mono — a limpeza vai remover [bext > CodingHistory]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [LIST INFO > ICRD]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [LIST INFO > INAM]
+
+fixtures/generated/bmp/calibrated.bmp (imagem BMP)
+  Risco baixo
+    • Perfil de cor: EIZO CG2700S (calibrated) — a limpeza vai remover [BMP > Color profile]
+
+fixtures/generated/bmp/clean.bmp (imagem BMP)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/bmp/linked.bmp (imagem BMP)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Color\EIZO-CG2700S-calibrated.icc — a limpeza vai remover [BMP > Linked color profile]
+
+fixtures/generated/bmp/padded.bmp (imagem BMP)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 17 bytes — a limpeza vai remover [After end of image]
+  Risco médio
+    • Metadados que o MetaScrub não reconhece: 4 bytes — a limpeza vai remover [BMP > Reserved]
+
+fixtures/generated/bmp/srgb.bmp (imagem BMP)
+  Risco baixo
+    • Perfil de cor: sRGB IEC61966-2.1 — fica: é um perfil padrão, que não revela nada [BMP > Color profile]
+
+fixtures/generated/ebook/book.epub (e-book EPUB)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/content.opf > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/chapter.xhtml > meta author]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Thumbnail]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/toc.ncx > docAuthor]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Um ID único que pode ligar cópias deste arquivo: urn:isbn:9780141036144 — a limpeza vai remover [OEBPS/content.opf > dc:identifier]
+    • Nome de uma empresa ou organização: Doe Press — a limpeza vai remover [OEBPS/content.opf > dc:publisher]
+    • Programa ou aplicativo usado: calibre (7.2.0) [https://calibre-ebook.com] — a limpeza vai remover [OEBPS/content.opf > dc:contributor]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [OEBPS/content.opf > dc:date]
+    • Um título, legenda ou palavras-chave: Written at home in Lisbon. — a limpeza vai remover [OEBPS/content.opf > dc:description]
+    • Data e hora: 2026-03-14T09:26:00+00:00 — a limpeza vai remover [OEBPS/content.opf > meta calibre:timestamp]
+    • Data e hora: 2026-03-14T09:26:52Z — a limpeza vai trocar por um valor neutro [OEBPS/content.opf > dcterms:modified]
+    • Metadados que o MetaScrub não reconhece: 147 bytes — a limpeza vai remover [META-INF/com.apple.ibooks.display-options.xml]
+    • Programa ou aplicativo usado: Sigil 2.0.2 — a limpeza vai remover [OEBPS/chapter.xhtml > meta generator]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [OEBPS/cover.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [OEBPS/cover.jpg > EXIF > LensModel]
+    • Programa ou aplicativo usado: calibre (7.2.0) — a limpeza vai remover [OEBPS/toc.ncx > dtb:generator]
+    • Metadados que o MetaScrub não reconhece: 38 bytes — a limpeza vai remover [calibre_bookmarks.txt]
+    • Um ID único que pode ligar cópias deste arquivo: urn:uuid:3f9b6a0e-5c1d-4e2f-9a7b-8c6d5e4f3a2b — a limpeza vai trocar por um valor neutro [OEBPS/content.opf > dc:identifier]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [OEBPS/cover.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [OEBPS/cover.jpg > EXIF]
+
+fixtures/generated/ebook/drm.epub falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: e-books with DRM or a digital signature
+
+fixtures/generated/ebook/legacy.epub (e-book EPUB)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/content.opf > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [OEBPS/toc.ncx > docAuthor]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Nome de uma empresa ou organização: Doe Press — a limpeza vai remover [OEBPS/content.opf > dc:publisher]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [OEBPS/content.opf > dc:date]
+    • Programa ou aplicativo usado: 0.9.18 — a limpeza vai remover [OEBPS/content.opf > meta Sigil version]
+    • Programa ou aplicativo usado: Sigil 0.9.18 — a limpeza vai remover [OEBPS/chapter.xhtml > meta generator]
+    • Programa ou aplicativo usado: calibre (7.2.0) — a limpeza vai remover [OEBPS/toc.ncx > dtb:generator]
+    • Um ID único que pode ligar cópias deste arquivo: 9780141036144 — a limpeza vai trocar por um valor neutro [OEBPS/content.opf > dc:identifier]
+
+fixtures/generated/gif/animated.gif (imagem GIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/gif/clean.gif (imagem GIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/gif/icc.gif (imagem GIF)
+  Risco baixo
+    • Perfil de cor: EIZO CG2700S (calibrated) — a limpeza vai remover [ICC]
+
+fixtures/generated/gif/tagged.gif (imagem GIF)
+  Risco alto
+    • Um comentário: Scanned by Jane Doe at the Lisbon office — a limpeza vai remover [Comment]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [XMP > dc:creator]
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 26 bytes — a limpeza vai remover [After end of image]
+  Risco médio
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [XMP > xmp:CreatorTool]
+    • Data e hora: 2026-03-14T09:26:52 — a limpeza vai remover [XMP > xmp:CreateDate]
+    • Metadados que o MetaScrub não reconhece: 51 bytes — a limpeza vai remover [Application > PHOTOTL1.00]
+
+fixtures/generated/jpeg/camera.jpg (imagem JPEG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [EXIF > Thumbnail]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [EXIF > LensModel]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [EXIF]
+
+fixtures/generated/jpeg/clean.jpg (imagem JPEG)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/jpeg/comment.jpg (imagem JPEG)
+  Risco alto
+    • Um comentário: Edited on Jane's laptop — a limpeza vai remover [Comment]
+
+fixtures/generated/jpeg/icc-custom.jpg (imagem JPEG)
+  Risco baixo
+    • Perfil de cor: Studio monitor, calibrated 2026-03-14 — a limpeza vai remover [ICC]
+
+fixtures/generated/jpeg/icc-standard.jpg (imagem JPEG)
+  Risco baixo
+    • Perfil de cor: sRGB IEC61966-2.1 — fica: é um perfil padrão, que não revela nada [ICC]
+
+fixtures/generated/jpeg/jpeg-named.png (imagem JPEG)
+  Risco baixo
+    • A extensão do nome do arquivo não corresponde ao tipo real do arquivo: .png — não dá para corrigir automaticamente [File name]
+
+fixtures/generated/jpeg/motion-photo.jpg (imagem JPEG)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 40 bytes — a limpeza vai remover [After end of image]
+
+fixtures/generated/jpeg/multi-picture.jpg (imagem JPEG)
+  Risco alto
+    • Imagens extras escondidas (como mapas de profundidade): 648 bytes — a limpeza vai remover [MPF]
+
+fixtures/generated/jpeg/truncated.jpg falhou: o arquivo está danificado ou não é o que diz ser
+  malformed file: unexpected end of data
+
+fixtures/generated/jpeg/ultra-hdr.jpg (imagem JPEG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [XMP > dc:creator]
+    • Imagens extras escondidas (como mapas de profundidade): 40 bytes — a limpeza vai remover [MPF]
+  Risco médio
+    • Data e hora: 2026-03-14T09:26:52 — a limpeza vai remover [XMP > xmp:CreateDate]
+    • Programa ou aplicativo usado: Pixel Camera 9.4 — a limpeza vai remover [XMP > xmp:CreatorTool]
+    • Programa ou aplicativo usado: Pixel Camera 9.4 — a limpeza vai remover [HDR gain map > XMP > xmp:CreatorTool]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [XMP]
+    • Imagens extras escondidas (como mapas de profundidade): 1,4 KB — fica: faz parte da imagem e não mostra nada que a imagem não mostre [HDR gain map]
+
+fixtures/generated/jpeg/unknown-segment.jpg (imagem JPEG)
+  Risco médio
+    • Metadados que o MetaScrub não reconhece: 13 bytes — a limpeza vai remover [APP12]
+
+fixtures/generated/jpeg/xmp-iptc.jpg (imagem JPEG)
+  Risco alto
+    • Local onde foi criado: Paris — a limpeza vai remover [XMP > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [XMP > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [XMP > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [XMP > stRef:filePath]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Photoshop > IPTC > By-line]
+    • Local onde foi criado: Paris — a limpeza vai remover [Photoshop > IPTC > City]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Photoshop > Thumbnail]
+  Risco médio
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [XMP > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [XMP > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [XMP]
+    • Um título, legenda ou palavras-chave: Our first day in Paris — a limpeza vai remover [Photoshop > IPTC > Caption-Abstract]
+    • Um título, legenda ou palavras-chave: holiday, family — a limpeza vai remover [Photoshop > IPTC > Keywords]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [XMP]
+
+fixtures/generated/media/camera.avif (imagem AVIF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [EXIF > Thumbnail]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [EXIF > LensModel]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [EXIF]
+    • Imagens extras escondidas (como mapas de profundidade): 42 bytes — fica: faz parte da imagem e não mostra nada que a imagem não mostre [Thumbnail]
+
+fixtures/generated/media/camera.heic (imagem HEIC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [EXIF > Thumbnail]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [EXIF > LensModel]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [EXIF]
+    • Imagens extras escondidas (como mapas de profundidade): 81 bytes — fica: faz parte da imagem e não mostra nada que a imagem não mostre [Thumbnail]
+
+fixtures/generated/media/clean.avif (imagem AVIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/media/clean.mp4 (vídeo MP4)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/media/clean.webm (vídeo WebM)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Tags]
+
+fixtures/generated/media/iphone.mov (vídeo QuickTime)
+  Risco alto
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [User data > com.apple.quicktime.location.ISO6709]
+  Risco médio
+    • Programa ou aplicativo usado: Lavc libx264 — a limpeza vai remover [Track 1 > Encoder]
+    • Data e hora — a limpeza vai trocar por um valor neutro [Track 2 > Timecode]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [User data > com.apple.quicktime.make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [User data > com.apple.quicktime.model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [User data > com.apple.quicktime.software]
+    • Data e hora: 2026-03-14T10:26:52+0100 — a limpeza vai remover [User data > com.apple.quicktime.creationdate]
+    • Um ID único que pode ligar cópias deste arquivo: 5F1C2E9A-0B7D-4C3E-9A61-2D8F4B7E1C03 — a limpeza vai remover [User data > com.apple.quicktime.content.identifier]
+    • Data e hora: 2026-03-14T09:26:52Z — a limpeza vai remover [User data > creation_time]
+    • Data e hora: 09:26:52:00 — a limpeza vai remover [User data > timecode]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai trocar por um valor neutro [Header dates]
+
+fixtures/generated/media/live.webm (vídeo WebM)
+  Risco médio
+    • Um título, legenda ou palavras-chave: Meeting with Jane — a limpeza vai remover [Segment info > Title]
+    • Programa ou aplicativo usado: Lavf — a limpeza vai trocar por um valor neutro [Segment info > MuxingApp]
+    • Programa ou aplicativo usado: Lavf — a limpeza vai trocar por um valor neutro [Segment info > WritingApp]
+    • Programa ou aplicativo usado: Lavc libvpx; Lavc libopus — a limpeza vai remover [Tags > ENCODER]
+
+fixtures/generated/media/movie.mkv (vídeo Matroska)
+  Risco alto
+    • Outro arquivo incorporado dentro dele: 44 bytes — a limpeza vai remover [Attachments > Attachment 3]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Tags > ARTIST]
+    • Um comentário: Filmed at home in Lisbon — a limpeza vai remover [Tags > COMMENT]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Jane's birthday — a limpeza vai remover [Segment info > Title]
+    • Programa ou aplicativo usado: Lavf — a limpeza vai trocar por um valor neutro [Segment info > MuxingApp]
+    • Programa ou aplicativo usado: Lavf — a limpeza vai trocar por um valor neutro [Segment info > WritingApp]
+    • Data e hora: 2026-03-14T09:26:52Z — a limpeza vai remover [Segment info > DateUTC]
+    • Um título, legenda ou palavras-chave: Jane's phone camera — a limpeza vai remover [Tracks > Track 1 > Name]
+    • Um título, legenda ou palavras-chave: Jane's microphone — a limpeza vai remover [Tracks > Track 2 > Name]
+    • Legendas ou títulos de capítulos, que o MetaScrub não verifica: S_TEXT/UTF8 — não dá para corrigir automaticamente [Tracks > Track 3]
+    • Um título, legenda ou palavras-chave: Arrival in Lisbon; Cake with Grandma Rosa — a limpeza vai remover [Chapters > Titles]
+    • Data e hora: 2026-03-14 — a limpeza vai remover [Tags > DATE]
+    • Programa ou aplicativo usado: Lavc libx264; Lavc aac; Lavc srt — a limpeza vai remover [Tags > ENCODER]
+  Risco baixo
+    • Outro arquivo incorporado dentro dele: JaneHand.ttf — fica: o arquivo precisa disso para ser exibido corretamente [Attachments > Attachment 1]
+    • Imagem de capa (do álbum ou do audiolivro): 1,1 KB — a limpeza vai remover [Attachments > Attachment 2]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 3 campos — a limpeza vai remover [Tags]
+
+fixtures/generated/media/phone.mp4 (vídeo MP4)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [User data > ©ART]
+    • Local onde foi criado: 48.85840, 2.29449 — a limpeza vai remover [User data > loci]
+  Risco médio
+    • Programa ou aplicativo usado: Lavc libx264 — a limpeza vai remover [Track 1 > Encoder]
+    • Um título, legenda ou palavras-chave: Holiday — a limpeza vai remover [User data > ©nam]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai trocar por um valor neutro [Header dates]
+
+fixtures/generated/media/trailing.mp4 (vídeo MP4)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 24 bytes — a limpeza vai remover [End of file]
+
+fixtures/generated/media/voice.m4a (áudio MPEG-4)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [User data > ©ART]
+    • Um comentário: Call with the lawyer — a limpeza vai remover [User data > ©cmt]
+  Risco médio
+    • Um título, legenda ou palavras-chave: Voice memo — a limpeza vai remover [User data > ©nam]
+  Risco baixo
+    • Imagem de capa (do álbum ou do audiolivro): 396 bytes — a limpeza vai remover [User data > covr]
+
+fixtures/generated/media/xmp.avif (imagem AVIF)
+  Risco alto
+    • Local onde foi criado: Paris — a limpeza vai remover [XMP > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [XMP > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [XMP > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [XMP > stRef:filePath]
+  Risco médio
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [XMP > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [XMP > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [XMP]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [XMP]
+
+fixtures/generated/office/budget.ods (planilha OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador): Salaries — não dá para corrigir automaticamente [content.xml > hidden sheet]
+    • Um comentário: Check with Acme — a limpeza vai remover [content.xml > annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [content.xml > annotation > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [meta.xml > meta:initial-creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > meta:printed-by]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/Templates/Report.ott — a limpeza vai remover [meta.xml > meta:template]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/contacts.odb — a limpeza vai remover [settings.xml > CurrentDatabaseDataSource]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Pictures/photo.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Pictures/photo.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Pictures/photo.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Pictures/photo.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Pictures/photo.jpg > EXIF > Thumbnail]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 193 bytes — a limpeza vai remover [Thumbnails/thumbnail.png]
+    • Macros ou scripts (programas que podem rodar quando o arquivo é aberto): 392 bytes — não dá para corrigir automaticamente [Basic]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Data e hora: 2026-03-14T09:30:00 — a limpeza vai remover [content.xml > annotation > dc:date]
+    • Programa ou aplicativo usado: LibreOffice/24.2.7.2$Linux_X86_64 LibreOffice_project/420$Build-2 — a limpeza vai remover [meta.xml > meta:generator]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [meta.xml > dc:title]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [meta.xml > dc:description]
+    • Um título, legenda ou palavras-chave: confidential — a limpeza vai remover [meta.xml > meta:keyword]
+    • Data e hora: 2026-03-10T08:15:00 — a limpeza vai remover [meta.xml > meta:creation-date]
+    • Data e hora: 2026-03-14T09:26:00 — a limpeza vai remover [meta.xml > dc:date]
+    • Data e hora: 2026-03-13T17:02:00 — a limpeza vai remover [meta.xml > meta:print-date]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [meta.xml > meta:user-defined Client]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): HP LaserJet 4 (Jane's office) — a limpeza vai remover [settings.xml > PrinterName]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 15 bytes — a limpeza vai remover [settings.xml > PrinterSetup]
+    • Um ID único que pode ligar cópias deste arquivo: 138066 — a limpeza vai remover [settings.xml > RsidRoot]
+    • Um ID único que pode ligar cópias deste arquivo: 655404 — a limpeza vai remover [settings.xml > Rsid]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Pictures/photo.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Pictures/photo.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Pictures/photo.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Pictures/photo.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Pictures/photo.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Pictures/photo.jpg > EXIF > LensModel]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [meta.xml > meta:editing-cycles]
+    • Detalhes técnicos (codificação, configurações, estatísticas): PT1H34M — a limpeza vai remover [meta.xml > meta:editing-duration]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [meta.xml > meta:document-statistic]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [settings.xml > ooo:view-settings]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Pictures/photo.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Pictures/photo.jpg > EXIF]
+
+fixtures/generated/office/budget.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [docProps/core.xml > creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [docProps/core.xml > lastModifiedBy]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane.doe\OneDrive - Fictional Ltd\Finance\ — a limpeza vai remover [xl/workbook.xml > absPath]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [docProps/core.xml > title]
+    • Um título, legenda ou palavras-chave: Finance — a limpeza vai remover [docProps/core.xml > subject]
+    • Um título, legenda ou palavras-chave: confidential, acme — a limpeza vai remover [docProps/core.xml > keywords]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [docProps/core.xml > description]
+    • Data e hora: 2026-03-13T17:02:00Z — a limpeza vai remover [docProps/core.xml > lastPrinted]
+    • Data e hora: 2026-03-10T08:15:00Z — a limpeza vai remover [docProps/core.xml > created]
+    • Data e hora: 2026-03-14T09:26:00Z — a limpeza vai remover [docProps/core.xml > modified]
+    • Programa ou aplicativo usado: Microsoft Excel — a limpeza vai remover [docProps/app.xml > Application]
+    • Nome de uma empresa ou organização: Fictional Ltd — a limpeza vai remover [docProps/app.xml > Company]
+    • Programa ou aplicativo usado: 16.0300 — a limpeza vai remover [docProps/app.xml > AppVersion]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 220 bytes — a limpeza vai remover [xl/printerSettings/printerSettings1.bin]
+    • Um ID único que pode ligar cópias deste arquivo: 13_ncr:1_{8C2D6F1A-0E4B-4F7A-9D3C-5B1E2A7F9C40} — a limpeza vai remover [xl/workbook.xml > revisionPtr]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [docProps/core.xml > revision]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [docProps/app.xml]
+
+fixtures/generated/office/clean.docx (documento do Word)
+  Risco médio
+    • Um ID único que pode ligar cópias deste arquivo: 5 campos — a limpeza vai remover [word/document.xml > rsid]
+
+fixtures/generated/office/clean.odt (texto OpenDocument)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/office/comments.docx (documento do Word)
+  Risco alto
+    • Um comentário: Check the numbers with Acme first. — a limpeza vai remover [word/comments.xml > comment]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [word/comments.xml > comment > author]
+    • Nome de uma pessoa (autor, artista ou proprietário): JD — a limpeza vai remover [word/comments.xml > comment > initials]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Data e hora: 2026-03-14T09:30:00Z — a limpeza vai remover [word/comments.xml > comment > date]
+    • Um ID único que pode ligar cópias deste arquivo: 1 campo — a limpeza vai remover [word/document.xml > rsid]
+
+fixtures/generated/office/comments.odt (texto OpenDocument)
+  Risco alto
+    • Um comentário: Check the numbers with Acme first. — a limpeza vai remover [content.xml > annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [content.xml > annotation > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): JD — a limpeza vai remover [content.xml > annotation > meta:creator-initials]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [meta.xml > meta:initial-creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > meta:printed-by]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/Templates/Report.ott — a limpeza vai remover [meta.xml > meta:template]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/contacts.odb — a limpeza vai remover [settings.xml > CurrentDatabaseDataSource]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Data e hora: 2026-03-14T09:30:00 — a limpeza vai remover [content.xml > annotation > dc:date]
+    • Programa ou aplicativo usado: LibreOffice/24.2.7.2$Linux_X86_64 LibreOffice_project/420$Build-2 — a limpeza vai remover [meta.xml > meta:generator]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [meta.xml > dc:title]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [meta.xml > dc:description]
+    • Um título, legenda ou palavras-chave: confidential — a limpeza vai remover [meta.xml > meta:keyword]
+    • Data e hora: 2026-03-10T08:15:00 — a limpeza vai remover [meta.xml > meta:creation-date]
+    • Data e hora: 2026-03-14T09:26:00 — a limpeza vai remover [meta.xml > dc:date]
+    • Data e hora: 2026-03-13T17:02:00 — a limpeza vai remover [meta.xml > meta:print-date]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [meta.xml > meta:user-defined Client]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): HP LaserJet 4 (Jane's office) — a limpeza vai remover [settings.xml > PrinterName]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 15 bytes — a limpeza vai remover [settings.xml > PrinterSetup]
+    • Um ID único que pode ligar cópias deste arquivo: 138066 — a limpeza vai remover [settings.xml > RsidRoot]
+    • Um ID único que pode ligar cópias deste arquivo: 655404 — a limpeza vai remover [settings.xml > Rsid]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [meta.xml > meta:editing-cycles]
+    • Detalhes técnicos (codificação, configurações, estatísticas): PT1H34M — a limpeza vai remover [meta.xml > meta:editing-duration]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [meta.xml > meta:document-statistic]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [settings.xml > ooo:view-settings]
+
+fixtures/generated/office/comments.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [xl/persons/person.xml > person > displayName]
+    • Nome de uma pessoa (autor, artista ou proprietário): jane.doe@example.com — a limpeza vai remover [xl/persons/person.xml > person > userId]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [xl/persons/person.xml > person > displayName]
+    • Nome de uma pessoa (autor, artista ou proprietário): S::john.roe@example.com::7c1e — a limpeza vai remover [xl/persons/person.xml > person > userId]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [xl/comments1.xml > author > author]
+    • Um comentário: Jane Doe: Booked through Acme Travel. — a limpeza vai remover [xl/comments1.xml > comment]
+    • Um comentário: [Threaded comment] Your version of Excel allows you to read this threaded comme… — a limpeza vai remover [xl/comments1.xml > comment]
+    • Um comentário: Is this the final price? — a limpeza vai remover [xl/threadedComments/threadedComment1.xml > threadedComment]
+    • Um comentário: Yes, confirmed with the hotel. — a limpeza vai remover [xl/threadedComments/threadedComment1.xml > threadedComment]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Data e hora: 2026-03-14T09:30:12.34 — a limpeza vai remover [xl/threadedComments/threadedComment1.xml > threadedComment > dT]
+    • Data e hora: 2026-03-14T10:02:45.67 — a limpeza vai remover [xl/threadedComments/threadedComment1.xml > threadedComment > dT]
+
+fixtures/generated/office/linked.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou: file:///C:\Users\jane.doe\OneDrive%20-%20Fictional%20Ltd\Finance\Forecast.xlsx — a limpeza vai remover [xl/externalLinks/_rels/externalLink1.xml.rels > externalLinkPath]
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador): Salaries — não dá para corrigir automaticamente [xl/workbook.xml > sheet]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+
+fixtures/generated/office/plans.odp (apresentação OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador): Layoffs — não dá para corrigir automaticamente [content.xml > hidden slide]
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador): Don't mention the layoffs. — não dá para corrigir automaticamente [content.xml > speaker notes]
+    • Um comentário: Too early to show this. — a limpeza vai remover [content.xml > annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [content.xml > annotation > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [meta.xml > meta:initial-creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > meta:printed-by]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/Templates/Report.ott — a limpeza vai remover [meta.xml > meta:template]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/contacts.odb — a limpeza vai remover [settings.xml > CurrentDatabaseDataSource]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Data e hora: 2026-03-14T09:30:00 — a limpeza vai remover [content.xml > annotation > dc:date]
+    • Programa ou aplicativo usado: LibreOffice/24.2.7.2$Linux_X86_64 LibreOffice_project/420$Build-2 — a limpeza vai remover [meta.xml > meta:generator]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [meta.xml > dc:title]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [meta.xml > dc:description]
+    • Um título, legenda ou palavras-chave: confidential — a limpeza vai remover [meta.xml > meta:keyword]
+    • Data e hora: 2026-03-10T08:15:00 — a limpeza vai remover [meta.xml > meta:creation-date]
+    • Data e hora: 2026-03-14T09:26:00 — a limpeza vai remover [meta.xml > dc:date]
+    • Data e hora: 2026-03-13T17:02:00 — a limpeza vai remover [meta.xml > meta:print-date]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [meta.xml > meta:user-defined Client]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): HP LaserJet 4 (Jane's office) — a limpeza vai remover [settings.xml > PrinterName]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 15 bytes — a limpeza vai remover [settings.xml > PrinterSetup]
+    • Um ID único que pode ligar cópias deste arquivo: 138066 — a limpeza vai remover [settings.xml > RsidRoot]
+    • Um ID único que pode ligar cópias deste arquivo: 655404 — a limpeza vai remover [settings.xml > Rsid]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [meta.xml > meta:editing-cycles]
+    • Detalhes técnicos (codificação, configurações, estatísticas): PT1H34M — a limpeza vai remover [meta.xml > meta:editing-duration]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [meta.xml > meta:document-statistic]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [settings.xml > ooo:view-settings]
+
+fixtures/generated/office/report.docx (documento do Word)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou: file:///C:\Users\jane.doe\AppData\Roaming\Microsoft\Templates\Report.dotx — a limpeza vai remover [word/_rels/settings.xml.rels > attachedTemplate]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [docProps/core.xml > creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [docProps/core.xml > lastModifiedBy]
+    • Nome de uma pessoa (autor, artista ou proprietário): Richard Miles — a limpeza vai remover [docProps/app.xml > Manager]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [docProps/thumbnail.jpeg]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [word/people.xml]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [word/media/image1.jpeg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [word/media/image1.jpeg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [word/media/image1.jpeg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [word/media/image1.jpeg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [word/media/image1.jpeg > EXIF > Thumbnail]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [docProps/core.xml > title]
+    • Um título, legenda ou palavras-chave: Finance — a limpeza vai remover [docProps/core.xml > subject]
+    • Um título, legenda ou palavras-chave: confidential, acme — a limpeza vai remover [docProps/core.xml > keywords]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [docProps/core.xml > description]
+    • Data e hora: 2026-03-13T17:02:00Z — a limpeza vai remover [docProps/core.xml > lastPrinted]
+    • Data e hora: 2026-03-10T08:15:00Z — a limpeza vai remover [docProps/core.xml > created]
+    • Data e hora: 2026-03-14T09:26:00Z — a limpeza vai remover [docProps/core.xml > modified]
+    • Programa ou aplicativo usado: Report.dotx — a limpeza vai remover [docProps/app.xml > Template]
+    • Programa ou aplicativo usado: Microsoft Office Word — a limpeza vai remover [docProps/app.xml > Application]
+    • Nome de uma empresa ou organização: Fictional Ltd — a limpeza vai remover [docProps/app.xml > Company]
+    • Programa ou aplicativo usado: 16.0000 — a limpeza vai remover [docProps/app.xml > AppVersion]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [docProps/custom.xml > Client]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Falcon — a limpeza vai remover [docProps/custom.xml > Project]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 164 bytes — a limpeza vai remover [customXml/item1.xml]
+    • Um ID único que pode ligar cópias deste arquivo: 5 campos — a limpeza vai remover [word/document.xml > rsid]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): 1 campo — a limpeza vai remover [word/settings.xml > docVars]
+    • Um ID único que pode ligar cópias deste arquivo: 3 campos — a limpeza vai remover [word/settings.xml > rsids]
+    • Um ID único que pode ligar cópias deste arquivo: {3F2504E0-4F89-11D3-9A0C-0305E82C3301} — a limpeza vai remover [word/settings.xml > docId]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [word/media/image1.jpeg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [word/media/image1.jpeg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [word/media/image1.jpeg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [word/media/image1.jpeg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [word/media/image1.jpeg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [word/media/image1.jpeg > EXIF > LensModel]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [docProps/core.xml > revision]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 4 campos — a limpeza vai remover [docProps/app.xml]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [word/media/image1.jpeg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [word/media/image1.jpeg > EXIF]
+
+fixtures/generated/office/report.odt (texto OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador): Salary review for Jane: 90k — não dá para corrigir automaticamente [content.xml > hidden text]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [meta.xml > meta:initial-creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [meta.xml > meta:printed-by]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/Templates/Report.ott — a limpeza vai remover [meta.xml > meta:template]
+    • Um caminho de arquivo do computador que o criou: file:///home/jane/contacts.odb — a limpeza vai remover [settings.xml > CurrentDatabaseDataSource]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Pictures/photo.jpg > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Pictures/photo.jpg > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Pictures/photo.jpg > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Pictures/photo.jpg > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Pictures/photo.jpg > EXIF > Thumbnail]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 193 bytes — a limpeza vai remover [Thumbnails/thumbnail.png]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Um ID único que pode ligar cópias deste arquivo: 2 campos — a limpeza vai remover [content.xml > rsid]
+    • Programa ou aplicativo usado: LibreOffice/24.2.7.2$Linux_X86_64 LibreOffice_project/420$Build-2 — a limpeza vai remover [meta.xml > meta:generator]
+    • Um título, legenda ou palavras-chave: Q1 report — draft — a limpeza vai remover [meta.xml > dc:title]
+    • Um título, legenda ou palavras-chave: Numbers still to be checked with Acme. — a limpeza vai remover [meta.xml > dc:description]
+    • Um título, legenda ou palavras-chave: confidential — a limpeza vai remover [meta.xml > meta:keyword]
+    • Data e hora: 2026-03-10T08:15:00 — a limpeza vai remover [meta.xml > meta:creation-date]
+    • Data e hora: 2026-03-14T09:26:00 — a limpeza vai remover [meta.xml > dc:date]
+    • Data e hora: 2026-03-13T17:02:00 — a limpeza vai remover [meta.xml > meta:print-date]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Acme Corporation — a limpeza vai remover [meta.xml > meta:user-defined Client]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): HP LaserJet 4 (Jane's office) — a limpeza vai remover [settings.xml > PrinterName]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): 15 bytes — a limpeza vai remover [settings.xml > PrinterSetup]
+    • Um ID único que pode ligar cópias deste arquivo: 138066 — a limpeza vai remover [settings.xml > RsidRoot]
+    • Um ID único que pode ligar cópias deste arquivo: 655404 — a limpeza vai remover [settings.xml > Rsid]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Pictures/photo.jpg > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Pictures/photo.jpg > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Pictures/photo.jpg > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Pictures/photo.jpg > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Pictures/photo.jpg > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Pictures/photo.jpg > EXIF > LensModel]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 7 — a limpeza vai remover [meta.xml > meta:editing-cycles]
+    • Detalhes técnicos (codificação, configurações, estatísticas): PT1H34M — a limpeza vai remover [meta.xml > meta:editing-duration]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [meta.xml > meta:document-statistic]
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza vai remover [settings.xml > ooo:view-settings]
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [Pictures/photo.jpg > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Pictures/photo.jpg > EXIF]
+
+fixtures/generated/office/signed.odt falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: digitally signed OpenDocument files: cleaning would break the signature
+
+fixtures/generated/office/tracked-changes.docx (documento do Word)
+  Risco alto
+    • Alterações controladas (podem conter texto apagado): 5 alterações — precisa da sua decisão [word/document.xml]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — precisa da sua decisão [word/document.xml > author]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — precisa da sua decisão [word/document.xml > author]
+  Risco médio
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > File dates]
+    • Um ID único que pode ligar cópias deste arquivo: 1 campo — a limpeza vai remover [word/document.xml > rsid]
+
+fixtures/generated/office/tracked-changes.odt falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+  unsupported feature: tracked changes in OpenDocument files (accept or reject them first)
+
+fixtures/generated/other/archive.zip (arquivo ZIP)
+  Risco médio
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas): notes.txt — não dá para corrigir automaticamente [notes.txt]
+    • Data e hora: 2026-03-14 09:26:52 — a limpeza vai remover [ZIP > Dates]
+
+fixtures/generated/other/legacy.doc ignorado: arquivos do Office em formato antigo (.doc, .xls, .ppt) ou protegidos por senha não são compatíveis
+
+fixtures/generated/other/notes.txt ignorado: o MetaScrub não consegue ler este tipo de arquivo
+
+fixtures/generated/pdf/attachments.pdf (documento PDF)
+  Risco alto
+    • Outro arquivo incorporado dentro dele: contract.txt — a limpeza vai remover [Page 1 > Annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Page 1 > Annotation > T]
+    • Outro arquivo incorporado dentro dele: notes.txt — a limpeza vai remover [Attachments > notes.txt]
+    • Outro arquivo incorporado dentro dele: photo.jpg — a limpeza vai remover [Attachments > photo.jpg]
+  Risco médio
+    • Data e hora: 2026-03-14 09:30:00 UTC — a limpeza vai remover [Page 1 > Annotation > M]
+
+fixtures/generated/pdf/clean.pdf (documento PDF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/pdf/comments.pdf (documento PDF)
+  Risco alto
+    • Um comentário: Check the totals with Acme. — a limpeza vai remover [Page 1 > Annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Page 1 > Annotation > T]
+    • Um comentário: Highlight — a limpeza vai remover [Page 1 > Annotation]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [Page 1 > Annotation > T]
+  Risco médio
+    • Data e hora: 2026-03-14 09:30:00 UTC — a limpeza vai remover [Page 1 > Annotation > M]
+    • Data e hora: 2026-03-14 09:30:00 UTC — a limpeza vai remover [Page 1 > Annotation > CreationDate]
+    • Data e hora: 2026-03-15 10:15:00 UTC — a limpeza vai remover [Page 1 > Annotation > M]
+
+fixtures/generated/pdf/encrypted.pdf ignorado: está criptografado
+
+fixtures/generated/pdf/form.pdf (documento PDF)
+  Risco alto
+    • Macros ou scripts (programas que podem rodar quando o arquivo é aberto): 1 script — não dá para corrigir automaticamente [JavaScript]
+    • Valores digitados em campos de formulário: Name: Jane Doe — não dá para corrigir automaticamente [Form fields]
+
+fixtures/generated/pdf/report.pdf (documento PDF)
+  Risco alto
+    • Versões anteriores do documento (podem incluir texto removido): 1 versão anterior — a limpeza vai remover [Incremental updates]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Info > Author]
+    • Local onde foi criado: Paris — a limpeza vai remover [Document > XMP > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [Document > XMP > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Document > XMP > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [Document > XMP > stRef:filePath]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Page 1 > Thumb]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [Image 8 > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [Image 8 > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [Image 8 > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [Image 8 > EXIF > GPS]
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições): 648 bytes — a limpeza vai remover [Image 8 > EXIF > Thumbnail]
+  Risco médio
+    • Programa ou aplicativo usado: Microsoft Word — a limpeza vai remover [Info > Creator]
+    • Programa ou aplicativo usado: Fictional PDF Library 2.1 — a limpeza vai remover [Info > Producer]
+    • Data e hora: 2026-03-14 09:26:52 +01:00 — a limpeza vai remover [Info > CreationDate]
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa): Client: Acme Corporation — a limpeza vai remover [Info > Client]
+    • Um título, legenda ou palavras-chave: Final budget — a limpeza vai remover [Info > Title]
+    • Data e hora: 2026-03-16 11:00:00 +01:00 — a limpeza vai remover [Info > ModDate]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Document > XMP > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [Document > XMP > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [Document > XMP]
+    • Metadados que o MetaScrub não reconhece: Illustrator — a limpeza vai remover [Page 1 > PieceInfo]
+    • Data e hora: 2026-03-15 10:00:00 UTC — a limpeza vai remover [Page 1 > LastModified]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [Image 8 > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [Image 8 > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [Image 8 > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Image 8 > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [Image 8 > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [Image 8 > EXIF > LensModel]
+    • Um ID único que pode ligar cópias deste arquivo: 3f2504e04f8911d39a0c0305e82c3301 — a limpeza vai remover [Trailer > ID]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [Document > XMP]
+    • Configuração de rotação: girada 90° no sentido horário — a limpeza vai remover [Image 8 > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [Image 8 > EXIF]
+
+fixtures/generated/png/bad-checksum.png falhou: o arquivo está danificado ou não é o que diz ser
+  malformed file: PNG chunk checksum mismatch
+
+fixtures/generated/png/clean.png (imagem PNG)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/png/exif.png (imagem PNG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [PNG > eXIf > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [PNG > eXIf > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [PNG > eXIf > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [PNG > eXIf > GPS]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [PNG > tEXt > Raw profile type iptc > By-line]
+    • Local onde foi criado: Paris — a limpeza vai remover [PNG > tEXt > Raw profile type iptc > City]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [PNG > eXIf > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [PNG > eXIf > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [PNG > eXIf > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [PNG > eXIf > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [PNG > eXIf > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [PNG > eXIf > LensModel]
+    • Um título, legenda ou palavras-chave: Our first day in Paris — a limpeza vai remover [PNG > tEXt > Raw profile type iptc > Caption-Abstract]
+    • Um título, legenda ou palavras-chave: holiday, family — a limpeza vai remover [PNG > tEXt > Raw profile type iptc > Keywords]
+  Risco baixo
+    • Configuração de rotação: girada 180° — fica: o arquivo precisa disso para ser exibido corretamente [PNG > eXIf > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [PNG > eXIf]
+
+fixtures/generated/png/icc.png (imagem PNG)
+  Risco baixo
+    • Perfil de cor: Display P3 — fica: é um perfil padrão, que não revela nada [PNG > iCCP]
+
+fixtures/generated/png/text-chunks.png (imagem PNG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [PNG > tEXt > Author]
+    • Um comentário: Picture of our new flat — a limpeza vai remover [PNG > zTXt > Comment]
+    • Local onde foi criado: Paris — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > stRef:filePath]
+  Risco médio
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [PNG > tEXt > Software]
+    • Data e hora: Sat, 14 Mar 2026 09:26:53 +0100 — a limpeza vai remover [PNG > tEXt > Creation Time]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp]
+    • Data e hora: 2026-03-14 08:26:53 UTC — a limpeza vai remover [PNG > tIME]
+    • Metadados que o MetaScrub não reconhece: 19 bytes — a limpeza vai remover [PNG > prVt]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [PNG > iTXt > XML:com.adobe.xmp]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [PNG]
+
+fixtures/generated/png/trailing.png (imagem PNG)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 24 bytes — a limpeza vai remover [After end of image]
+
+fixtures/generated/tiff/bigtiff.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > Artist]
+  Risco médio
+    • Programa ou aplicativo usado: GDAL 3.8 — a limpeza vai remover [TIFF > Software]
+
+fixtures/generated/tiff/camera.dng (foto raw DNG)
+  Risco alto
+    • Um comentário: At the Lisbon office — a limpeza vai remover [DNG > EXIF > UserComment]
+    • Número de série da câmera ou do aparelho: 4012345 — a limpeza vai remover [DNG > EXIF > BodySerialNumber]
+    • Número de série da câmera ou do aparelho: LENS-0077 — a limpeza vai remover [DNG > EXIF > LensSerialNumber]
+    • Local onde foi criado: 38.70838, -9.14303 — a limpeza vai remover [DNG > GPS]
+    • Número de série da câmera ou do aparelho: 012345678901 — a limpeza vai remover [DNG > CameraSerialNumber]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [DNG > Artist]
+  Risco médio
+    • Data e hora: 2026:03:14 09:26:52 — a limpeza vai remover [DNG > EXIF > DateTimeOriginal]
+    • Metadados que o MetaScrub não reconhece: 35 bytes — a limpeza vai remover [DNG > EXIF > MakerNote]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Canon EOS R5 — fica: o arquivo precisa disso para ser exibido corretamente [DNG > UniqueCameraModel]
+    • Metadados que o MetaScrub não reconhece: 32 bytes — a limpeza vai remover [DNG > DNGPrivateData]
+    • Um ID único que pode ligar cópias deste arquivo: 16 bytes — a limpeza vai remover [DNG > RawDataUniqueID]
+    • O nome do arquivo (mostra quando foi feito, ou qual celular ou aplicativo o fez): IMG_0042.CR3 — a limpeza vai remover [DNG > OriginalRawFileName]
+    • Programa ou aplicativo usado: Adobe Lightroom — a limpeza vai remover [DNG > PreviewApplicationName]
+    • Data e hora: 2026-03-14T10:02:11 — a limpeza vai remover [DNG > PreviewDateTime]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Canon — a limpeza vai remover [DNG > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Canon EOS R5 — a limpeza vai remover [DNG > Model]
+    • Programa ou aplicativo usado: Adobe DNG Converter 16.0 — a limpeza vai remover [DNG > Software]
+    • Data e hora: 2026:03:14 09:26:52 — a limpeza vai remover [DNG > DateTime]
+  Risco baixo
+    • Imagens extras escondidas (como mapas de profundidade): 576 bytes — fica: faz parte da imagem e não mostra nada que a imagem não mostre [DNG > Preview]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [DNG > EXIF]
+
+fixtures/generated/tiff/clean.dng (foto raw DNG)
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Canon EOS R5 — fica: o arquivo precisa disso para ser exibido corretamente [DNG > UniqueCameraModel]
+  Risco baixo
+    • Imagens extras escondidas (como mapas de profundidade): 576 bytes — fica: faz parte da imagem e não mostra nada que a imagem não mostre [DNG > Preview]
+
+fixtures/generated/tiff/clean.tif (imagem TIFF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/tiff/deflate.tif (imagem TIFF)
+  Risco médio
+    • Programa ou aplicativo usado: ScanTool 2.1 — a limpeza vai remover [TIFF > Software]
+
+fixtures/generated/tiff/geotiff.tif (imagem TIFF)
+  Risco alto
+    • Local onde foi criado: 38.73690, -9.14270 — a limpeza vai remover [TIFF > GeoTIFF]
+  Risco médio
+    • Programa ou aplicativo usado: QGIS 3.34 — a limpeza vai remover [TIFF > Software]
+
+fixtures/generated/tiff/icc.tif (imagem TIFF)
+  Risco baixo
+    • Perfil de cor: EIZO CG2700S (calibrated) — a limpeza vai remover [TIFF > Color profile]
+
+fixtures/generated/tiff/jpeg.tif (imagem TIFF)
+  Risco alto
+    • Um comentário: Scanned by Jane Doe — a limpeza vai remover [TIFF > JPEG comment]
+  Risco médio
+    • Programa ou aplicativo usado: ScanTool 2.1 — a limpeza vai remover [TIFF > Software]
+
+fixtures/generated/tiff/layers.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > Photoshop > IPTC > By-line]
+    • Local onde foi criado: Lisbon — a limpeza vai remover [TIFF > Photoshop > IPTC > City]
+    • Imagens extras escondidas (como mapas de profundidade): 80 bytes — a limpeza vai remover [TIFF > Photoshop layers]
+  Risco médio
+    • Programa ou aplicativo usado: Adobe Photoshop 25.0 (Windows) — a limpeza vai remover [TIFF > Software]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [TIFF > Photoshop]
+
+fixtures/generated/tiff/pages.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): John Roe — a limpeza vai remover [TIFF > Page 2 > Artist]
+  Risco médio
+    • Programa ou aplicativo usado: FaxTool 3 — a limpeza vai remover [TIFF > Software]
+    • Programa ou aplicativo usado: FaxTool 3 — a limpeza vai remover [TIFF > Page 2 > Software]
+
+fixtures/generated/tiff/rotated.tif (imagem TIFF)
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Pixel 9 — a limpeza vai remover [TIFF > Model]
+  Risco baixo
+    • Configuração de rotação: girada 90° no sentido horário — fica: o arquivo precisa disso para ser exibido corretamente [TIFF > Orientation]
+
+fixtures/generated/tiff/srgb.tif (imagem TIFF)
+  Risco baixo
+    • Perfil de cor: sRGB IEC61966-2.1 — fica: é um perfil padrão, que não revela nada [TIFF > Color profile]
+
+fixtures/generated/tiff/tagged.tif (imagem TIFF)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Scans\passport.tif — a limpeza vai remover [TIFF > DocumentName]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > XMP > dc:creator]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > IPTC > By-line]
+    • Local onde foi criado: Lisbon — a limpeza vai remover [TIFF > IPTC > City]
+    • Um comentário: At the Lisbon office — a limpeza vai remover [TIFF > EXIF > UserComment]
+    • Número de série da câmera ou do aparelho: 4012345 — a limpeza vai remover [TIFF > EXIF > BodySerialNumber]
+    • Número de série da câmera ou do aparelho: LENS-0077 — a limpeza vai remover [TIFF > EXIF > LensSerialNumber]
+    • Local onde foi criado: 38.70838, -9.14303 — a limpeza vai remover [TIFF > GPS]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [TIFF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): (c) 2026 Jane Doe — a limpeza vai remover [TIFF > Copyright]
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 29 bytes — a limpeza vai remover [After end of image]
+  Risco médio
+    • Programa ou aplicativo usado: ScanTool 2.1 — a limpeza vai remover [TIFF > XMP > xmp:CreatorTool]
+    • Data e hora: 2026-03-14T09:26:52 — a limpeza vai remover [TIFF > XMP > xmp:CreateDate]
+    • Data e hora: 2026:03:14 09:26:52 — a limpeza vai remover [TIFF > EXIF > DateTimeOriginal]
+    • Metadados que o MetaScrub não reconhece: 35 bytes — a limpeza vai remover [TIFF > EXIF > MakerNote]
+    • Um título, legenda ou palavras-chave: Passport, page 2 — a limpeza vai remover [TIFF > ImageDescription]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Epson — a limpeza vai remover [TIFF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Perfection V600 — a limpeza vai remover [TIFF > Model]
+    • Programa ou aplicativo usado: ScanTool 2.1 — a limpeza vai remover [TIFF > Software]
+    • Data e hora: 2026:03:14 09:26:52 — a limpeza vai remover [TIFF > DateTime]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): JANE-LAPTOP — a limpeza vai remover [TIFF > HostComputer]
+    • Metadados que o MetaScrub não reconhece: 18 bytes — a limpeza vai remover [TIFF > Unused space]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [TIFF > EXIF]
+
+fixtures/generated/webp/animated.webp (imagem WebP)
+  Risco alto
+    • Local onde foi criado: Paris — a limpeza vai remover [WebP > XMP  > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [WebP > XMP  > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [WebP > XMP  > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [WebP > XMP  > stRef:filePath]
+  Risco médio
+    • Metadados que o MetaScrub não reconhece: 10 bytes — a limpeza vai remover [WebP > ANMF > prVt]
+    • Metadados que o MetaScrub não reconhece: 10 bytes — a limpeza vai remover [WebP > ANMF > prVt]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [WebP > XMP  > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [WebP > XMP  > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [WebP > XMP ]
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [WebP > XMP ]
+
+fixtures/generated/webp/camera.webp (imagem WebP)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [WebP > EXIF > Artist]
+    • Nome de uma pessoa (autor, artista ou proprietário): Copyright Jane Doe — a limpeza vai remover [WebP > EXIF > Copyright]
+    • Número de série da câmera ou do aparelho: SN-0042-7781 — a limpeza vai remover [WebP > EXIF > BodySerialNumber]
+    • Local onde foi criado: 48.85840, 2.29450 — a limpeza vai remover [WebP > EXIF > GPS]
+    • Local onde foi criado: Paris — a limpeza vai remover [WebP > XMP  > photoshop:City]
+    • Local onde foi criado: 48,51.504N — a limpeza vai remover [WebP > XMP  > exif:GPSLatitude]
+    • Nome de uma pessoa (autor, artista ou proprietário): Jane Doe — a limpeza vai remover [WebP > XMP  > dc:creator]
+    • Um caminho de arquivo do computador que o criou: C:\Users\jane\Pictures\holiday.psd — a limpeza vai remover [WebP > XMP  > stRef:filePath]
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora): Fictional Camera Co. — a limpeza vai remover [WebP > EXIF > Make]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC-100 — a limpeza vai remover [WebP > EXIF > Model]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [WebP > EXIF > Software]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [WebP > EXIF > DateTime]
+    • Data e hora: 2026:03:14 09:26:53 — a limpeza vai remover [WebP > EXIF > DateTimeOriginal]
+    • Marca e modelo de um aparelho (câmera, celular, impressora): FC 24-70mm — a limpeza vai remover [WebP > EXIF > LensModel]
+    • Programa ou aplicativo usado: PhotoTool 2.1 — a limpeza vai remover [WebP > XMP  > xmp:CreatorTool]
+    • Um ID único que pode ligar cópias deste arquivo: xmp.did:5f1c2e9a-0b7d-4c3e-9a61-2d8f4b7e1c03 — a limpeza vai remover [WebP > XMP  > xmpMM:DocumentID]
+    • Metadados que o MetaScrub não reconhece: 1 campo — a limpeza vai remover [WebP > XMP ]
+    • Metadados que o MetaScrub não reconhece: 19 bytes — a limpeza vai remover [WebP > prVt]
+  Risco baixo
+    • Configuração de rotação: girada 180° — fica: o arquivo precisa disso para ser exibido corretamente [WebP > EXIF > Orientation]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 2 campos — a limpeza vai remover [WebP > EXIF]
+    • Detalhes técnicos (codificação, configurações, estatísticas): 1 campo — a limpeza vai remover [WebP > XMP ]
+
+fixtures/generated/webp/clean.webp (imagem WebP)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/webp/icc.webp (imagem WebP)
+  Risco baixo
+    • Perfil de cor: sRGB IEC61966-2.1 — fica: é um perfil padrão, que não revela nada [WebP > ICCP]
+
+fixtures/generated/webp/trailing.webp (imagem WebP)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo): 24 bytes — a limpeza vai remover [After end of image]
+
+fixtures/generated/webp/truncated.webp falhou: o arquivo está danificado ou não é o que diz ser
+  malformed file: unexpected end of data
+
+96 arquivos inspecionados, 71 com metadados escondidos, 5 ignorados, 14 falharam

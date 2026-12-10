@@ -13,7 +13,15 @@ keywords = ["metadata", "privacy"]
 categories = ["multimedia"]
 
 [dependencies]
+fluent-bundle.workspace = true
 metascrub-core.workspace = true
+unic-langid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+fluent-syntax.workspace = true
 
 [lints]
 workspace = true

@@ -7,7 +7,7 @@ use metascrub_core::model::{
 };
 
 use super::{Mode, Settings, Verbosity};
-use metascrub_text::{self as messages, Tense};
+use metascrub_text::{self as messages, Tense, Text};
 
 const BOLD: Style = Style::new().bold();
 const DIM: Style = Style::new().dimmed();
@@ -37,41 +37,44 @@ pub fn render(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> i
             continue;
         }
         render_file(file, settings, out)?;
-        render_checksums(file, out)?;
+        render_checksums(file, settings.text, out)?;
         writeln!(out)?;
     }
     render_summary(report, settings, out)
 }
 
 fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
+    let text = settings.text;
     let path = messages::path(&file.path);
     let arrow = match &file.output {
         Some(output) if output != &file.path => format!(" → {}", messages::path(output)),
         _ => String::new(),
     };
-    let kind = file.format.map(messages::format).unwrap_or("file");
+    let kind = match file.format {
+        Some(format) => text.format(format),
+        None => text.get("format-file"),
+    };
     match &file.outcome {
         Outcome::Skipped(reason) => {
-            let reason = messages::skip_reason(*reason, file.format);
+            let reason = text.skip_reason(*reason, file.format);
+            let skipped = text.get_with("outcome-skipped", &[("reason", reason.into())]);
             // A file MetaScrub can't read still moves to its new name.
             writeln!(
                 out,
-                "{BOLD}{path}{BOLD:#}{arrow} {WARNING}skipped: {reason}{WARNING:#}"
+                "{BOLD}{path}{BOLD:#}{arrow} {WARNING}{skipped}{WARNING:#}"
             )?;
             // What the file system stores with a file MetaScrub can't read.
             render_findings(&file.findings, settings, out)?;
             let not_written = Disposition::Keep(KeepReason::NotWritten);
             if file.findings.iter().any(|f| f.disposition == not_written) {
-                writeln!(out, "  {}", messages::ATTRIBUTES_HINT)?;
+                writeln!(out, "  {}", text.get("hint-attributes"))?;
             }
             Ok(())
         }
         Outcome::Failed(failure) => {
-            let message = messages::failure(failure.kind);
-            writeln!(
-                out,
-                "{BOLD}{path}{BOLD:#} {ERROR}failed: {message}{ERROR:#}"
-            )?;
+            let reason = text.failure(failure.kind);
+            let failed = text.get_with("outcome-failed", &[("reason", reason.into())]);
+            writeln!(out, "{BOLD}{path}{BOLD:#} {ERROR}{failed}{ERROR:#}")?;
             if settings.verbosity == Verbosity::Verbose {
                 writeln!(out, "  {DIM}{}{DIM:#}", messages::sanitize(&failure.detail))?;
             }
@@ -80,7 +83,8 @@ fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> i
         Outcome::NeedsDecision(decision) => {
             writeln!(
                 out,
-                "{BOLD}{path}{BOLD:#} {DIM}({kind}){DIM:#} {ERROR}needs your decision{ERROR:#}"
+                "{BOLD}{path}{BOLD:#} {DIM}({kind}){DIM:#} {ERROR}{}{ERROR:#}",
+                text.get("outcome-needs-decision")
             )?;
             // Nothing was written, so say what cleaning will do once decided.
             let tense = match settings.mode {
@@ -88,25 +92,29 @@ fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> i
                 _ => Tense::Future,
             };
             render_findings_in(&file.findings, tense, settings, out)?;
-            writeln!(out, "  {}", messages::decision(*decision))
+            writeln!(out, "  {}", text.decision(*decision))
         }
         Outcome::Copied => writeln!(
             out,
             "{BOLD}{path}{BOLD:#}{arrow} {WARNING}{}{WARNING:#}",
-            messages::COPIED
+            text.get("outcome-copied")
         ),
         Outcome::WouldCopy => writeln!(
             out,
             "{BOLD}{path}{BOLD:#} {WARNING}{}{WARNING:#}",
-            messages::WOULD_COPY
+            text.get("outcome-would-copy")
         ),
-        Outcome::Removed => writeln!(out, "{BOLD}{path}{BOLD:#} {}", messages::REMOVED),
-        Outcome::WouldRemove => writeln!(out, "{BOLD}{path}{BOLD:#} {}", messages::WOULD_REMOVE),
+        Outcome::Removed => writeln!(out, "{BOLD}{path}{BOLD:#} {}", text.get("outcome-removed")),
+        Outcome::WouldRemove => writeln!(
+            out,
+            "{BOLD}{path}{BOLD:#} {}",
+            text.get("outcome-would-remove")
+        ),
         Outcome::Verified => {
             writeln!(
                 out,
                 "{BOLD}{path}{BOLD:#} {DIM}({kind}){DIM:#} {GOOD}{}{GOOD:#}",
-                messages::VERIFIED
+                text.get("outcome-verified")
             )?;
             if settings.verbosity == Verbosity::Verbose {
                 render_findings(&file.findings, settings, out)?;
@@ -117,7 +125,7 @@ fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> i
             writeln!(
                 out,
                 "{BOLD}{path}{BOLD:#} {DIM}({kind}){DIM:#} {ERROR}{}{ERROR:#}",
-                messages::REMAINING
+                text.get("outcome-remaining")
             )?;
             let remaining: Vec<_> = file
                 .findings
@@ -130,32 +138,32 @@ fn render_file(file: &FileReport, settings: &Settings, out: &mut dyn Write) -> i
         Outcome::Inspected | Outcome::Cleaned | Outcome::WouldClean => {
             writeln!(out, "{BOLD}{path}{BOLD:#}{arrow} {DIM}({kind}){DIM:#}")?;
             if file.findings.is_empty() {
-                return writeln!(out, "  No hidden metadata found.");
+                return writeln!(out, "  {}", text.get("outcome-nothing-found"));
             }
             render_findings(&file.findings, settings, out)
         }
     }
 }
 
-fn render_checksums(file: &FileReport, out: &mut dyn Write) -> io::Result<()> {
+fn render_checksums(file: &FileReport, text: &Text, out: &mut dyn Write) -> io::Result<()> {
     let Some(checksums) = &file.checksums else {
         return Ok(());
     };
     match &checksums.output {
         Some(output) => {
-            writeln!(
-                out,
-                "  {DIM}{}: {}{DIM:#}",
-                messages::CHECKSUM_BEFORE,
-                checksums.original
-            )?;
-            // Lined up under the value above.
-            writeln!(out, "  {DIM}{}:  {output}{DIM:#}", messages::CHECKSUM_AFTER)
+            let before = text.get("checksum-before");
+            let after = text.get("checksum-after");
+            // The two values lined up.
+            let width = before.chars().count().max(after.chars().count()) + 1;
+            let before = format!("{before}:");
+            let after = format!("{after}:");
+            writeln!(out, "  {DIM}{before:<width$} {}{DIM:#}", checksums.original)?;
+            writeln!(out, "  {DIM}{after:<width$} {output}{DIM:#}")
         }
         None => writeln!(
             out,
             "  {DIM}{}: {}{DIM:#}",
-            messages::CHECKSUM,
+            text.get("checksum"),
             checksums.original
         ),
     }
@@ -180,26 +188,23 @@ fn render_findings_in(
     settings: &Settings,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let text = settings.text;
     let verbose = settings.verbosity == Verbosity::Verbose;
-    for (risk, label, style) in [
-        (Risk::High, "High risk", HIGH),
-        (Risk::Medium, "Medium risk", MEDIUM),
-        (Risk::Low, "Low risk", LOW),
-    ] {
+    for (risk, style) in [(Risk::High, HIGH), (Risk::Medium, MEDIUM), (Risk::Low, LOW)] {
         let findings: Vec<_> = findings.iter().filter(|f| f.risk == risk).collect();
         if findings.is_empty() {
             continue;
         }
-        writeln!(out, "  {style}{label}{style:#}")?;
-        for line in lines(&findings, verbose) {
-            write!(out, "    • {}", messages::finding(line.kind))?;
+        writeln!(out, "  {style}{}{style:#}", text.risk(risk))?;
+        for line in lines(&findings, text, verbose) {
+            write!(out, "    • {}", text.finding(line.kind))?;
             if settings.show_values && !line.values.is_empty() {
                 write!(out, ": {}", line.values.join("; "))?;
             }
             let disposition = if line.also_reset {
-                messages::removed_or_reset(tense)
+                text.removed_or_reset(tense)
             } else {
-                messages::disposition(line.kind, line.disposition, tense)
+                text.disposition(line.kind, line.disposition, tense)
             };
             write!(out, " {DIM}— {disposition}{DIM:#}")?;
             if let Some(location) = line.location {
@@ -229,10 +234,10 @@ struct Line<'a> {
 /// ("Date and time — will be removed") are merged and their values joined, as
 /// are removed and reset findings of one kind, which would otherwise read like
 /// the same thing listed twice.
-fn lines<'a>(findings: &[&'a Finding], verbose: bool) -> Vec<Line<'a>> {
+fn lines<'a>(findings: &[&'a Finding], text: &Text, verbose: bool) -> Vec<Line<'a>> {
     let mut lines: Vec<Line<'a>> = Vec::new();
     for finding in findings {
-        let value = messages::value(finding);
+        let value = text.value(finding);
         if !verbose
             && let Some(line) = lines
                 .iter_mut()
@@ -266,6 +271,7 @@ fn merges(a: Disposition, b: Disposition) -> bool {
 }
 
 fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
+    let text = settings.text;
     let summary = report.summary();
     let mut parts = match settings.mode {
         Mode::Inspect => {
@@ -279,42 +285,42 @@ fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) 
                             .any(|finding| !finding.disposition.is_acceptable_after_cleaning())
                 })
                 .count();
-            vec![format!(
-                "{} inspected, {with_metadata} with hidden metadata",
-                files(summary.inspected)
+            vec![text.get_with(
+                "summary-inspected",
+                &[
+                    ("count", summary.inspected.into()),
+                    ("metadata", with_metadata.into()),
+                ],
             )]
         }
         Mode::Clean { dry_run } => {
             let (cleaned, copied, removed) = if dry_run {
                 (
-                    "would be cleaned",
-                    "would be copied without cleaning",
-                    "would be removed",
+                    "summary-would-clean",
+                    "summary-would-copy",
+                    "summary-junk-would-remove",
                 )
             } else {
-                ("cleaned", "copied without cleaning", "removed")
+                ("summary-cleaned", "summary-copied", "summary-junk-removed")
             };
-            let mut parts = vec![format!("{} {cleaned}", files(summary.cleaned))];
+            let mut parts = vec![text.count(cleaned, summary.cleaned)];
             if summary.copied > 0 {
-                parts.push(format!("{} {copied}", summary.copied));
+                parts.push(text.count(copied, summary.copied));
             }
             if summary.removed > 0 {
-                let junk = if summary.removed == 1 {
-                    "junk file"
-                } else {
-                    "junk files"
-                };
-                parts.push(format!("{} {junk} {removed}", summary.removed));
+                parts.push(text.count(removed, summary.removed));
             }
             parts
         }
-        Mode::Verify => vec![format!(
-            "{} verified clean, {} still with hidden metadata",
-            files(summary.verified),
-            summary.remaining_metadata
+        Mode::Verify => vec![text.get_with(
+            "summary-verified",
+            &[
+                ("count", summary.verified.into()),
+                ("remaining", summary.remaining_metadata.into()),
+            ],
         )],
     };
-    parts.extend(problems(report, &summary));
+    parts.extend(problems(report, &summary, text));
     writeln!(out, "{BOLD}{}{BOLD:#}", parts.join(", "))?;
 
     if settings.verbosity == Verbosity::Quiet {
@@ -327,10 +333,7 @@ fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) 
         .collect();
     let has_hidden_values = !settings.show_values && shown.iter().any(|f| f.value.is_some());
     if has_hidden_values {
-        writeln!(
-            out,
-            "{DIM}Values are hidden so this report is safe to share. Use --show-values to see them.{DIM:#}"
-        )?;
+        writeln!(out, "{DIM}{}{DIM:#}", text.get("hint-values-hidden"))?;
     }
     let left = |kind| {
         shown
@@ -338,13 +341,13 @@ fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) 
             .any(|f| f.kind == kind && f.disposition == Disposition::Warn)
     };
     if left(FindingKind::JunkFile) {
-        writeln!(out, "{DIM}{}{DIM:#}", messages::JUNK_HINT)?;
+        writeln!(out, "{DIM}{}{DIM:#}", text.get("hint-junk"))?;
     }
     if left(FindingKind::FileName) {
-        writeln!(out, "{DIM}{}{DIM:#}", messages::NAME_HINT)?;
+        writeln!(out, "{DIM}{}{DIM:#}", text.get("hint-name"))?;
     }
     if settings.mode == (Mode::Clean { dry_run: false }) && summary.cleaned > 0 {
-        writeln!(out, "{DIM}{}{DIM:#}", messages::LIMITATIONS)?;
+        writeln!(out, "{DIM}{}{DIM:#}", text.get("limitations"))?;
     }
     Ok(())
 }
@@ -367,10 +370,10 @@ fn shown<'a>(file: &'a FileReport, settings: &Settings) -> Vec<&'a Finding> {
     }
 }
 
-fn problems(report: &RunReport, summary: &Summary) -> Vec<String> {
+fn problems(report: &RunReport, summary: &Summary, text: &Text) -> Vec<String> {
     let mut parts = Vec::new();
     if summary.skipped > 0 {
-        parts.push(format!("{} skipped", summary.skipped));
+        parts.push(text.count("summary-skipped", summary.skipped));
     }
     // Counted as failed in JSON, but nothing went wrong.
     let decisions = report
@@ -379,22 +382,14 @@ fn problems(report: &RunReport, summary: &Summary) -> Vec<String> {
         .filter(|f| matches!(f.outcome, Outcome::NeedsDecision(_)))
         .count();
     if decisions > 0 {
-        let verb = if decisions == 1 { "needs" } else { "need" };
-        parts.push(format!("{decisions} {verb} your decision"));
+        parts.push(text.count("summary-decisions", decisions));
     }
     let failed = summary.failed - decisions;
     if failed > 0 {
-        parts.push(format!("{failed} failed"));
+        parts.push(text.count("summary-failed", failed));
     }
     if summary.cancelled > 0 {
-        parts.push(format!(
-            "{} not processed because the run was stopped",
-            summary.cancelled
-        ));
+        parts.push(text.count("summary-cancelled", summary.cancelled));
     }
     parts
-}
-
-fn files(n: usize) -> String {
-    format!("{n} file{}", if n == 1 { "" } else { "s" })
 }

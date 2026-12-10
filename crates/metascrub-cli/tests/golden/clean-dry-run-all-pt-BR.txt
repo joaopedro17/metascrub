@@ -1,0 +1,843 @@
+$ metascrub clean --dry-run fixtures/generated/archive/app.jar fixtures/generated/archive/bomb.zip fixtures/generated/archive/deep.zip fixtures/generated/archive/encrypted.zip fixtures/generated/archive/photos.tar fixtures/generated/archive/photos.tar.gz fixtures/generated/archive/photos.zip fixtures/generated/archive/traversal.tar fixtures/generated/archive/traversal.zip fixtures/generated/audio/appended.mp3 fixtures/generated/audio/chained.opus fixtures/generated/audio/clean.flac fixtures/generated/audio/clean.mp3 fixtures/generated/audio/clean.ogg fixtures/generated/audio/clean.opus fixtures/generated/audio/clean.wav fixtures/generated/audio/compressed.wav fixtures/generated/audio/footer.mp3 fixtures/generated/audio/gain.opus fixtures/generated/audio/id3.flac fixtures/generated/audio/plain.flac fixtures/generated/audio/rf64.wav fixtures/generated/audio/sampler.wav fixtures/generated/audio/spliced.flac fixtures/generated/audio/spliced.mp3 fixtures/generated/audio/spliced.ogg fixtures/generated/audio/tagged.flac fixtures/generated/audio/tagged.mp3 fixtures/generated/audio/tagged.ogg fixtures/generated/audio/tagged.opus fixtures/generated/audio/tagged.wav fixtures/generated/bmp/calibrated.bmp fixtures/generated/bmp/clean.bmp fixtures/generated/bmp/linked.bmp fixtures/generated/bmp/padded.bmp fixtures/generated/bmp/srgb.bmp fixtures/generated/ebook/book.epub fixtures/generated/ebook/drm.epub fixtures/generated/ebook/legacy.epub fixtures/generated/gif/animated.gif fixtures/generated/gif/clean.gif fixtures/generated/gif/icc.gif fixtures/generated/gif/tagged.gif fixtures/generated/jpeg/camera.jpg fixtures/generated/jpeg/clean.jpg fixtures/generated/jpeg/comment.jpg fixtures/generated/jpeg/icc-custom.jpg fixtures/generated/jpeg/icc-standard.jpg fixtures/generated/jpeg/jpeg-named.png fixtures/generated/jpeg/motion-photo.jpg fixtures/generated/jpeg/multi-picture.jpg fixtures/generated/jpeg/truncated.jpg fixtures/generated/jpeg/ultra-hdr.jpg fixtures/generated/jpeg/unknown-segment.jpg fixtures/generated/jpeg/xmp-iptc.jpg fixtures/generated/media/camera.avif fixtures/generated/media/camera.heic fixtures/generated/media/clean.avif fixtures/generated/media/clean.mp4 fixtures/generated/media/clean.webm fixtures/generated/media/iphone.mov fixtures/generated/media/live.webm fixtures/generated/media/movie.mkv fixtures/generated/media/phone.mp4 fixtures/generated/media/trailing.mp4 fixtures/generated/media/voice.m4a fixtures/generated/media/xmp.avif fixtures/generated/office/budget.ods fixtures/generated/office/budget.xlsx fixtures/generated/office/clean.docx fixtures/generated/office/clean.odt fixtures/generated/office/comments.docx fixtures/generated/office/comments.odt fixtures/generated/office/comments.xlsx fixtures/generated/office/linked.xlsx fixtures/generated/office/plans.odp fixtures/generated/office/report.docx fixtures/generated/office/report.odt fixtures/generated/office/signed.odt fixtures/generated/office/tracked-changes.docx fixtures/generated/office/tracked-changes.odt fixtures/generated/other/archive.zip fixtures/generated/other/legacy.doc fixtures/generated/other/notes.txt fixtures/generated/pdf/attachments.pdf fixtures/generated/pdf/clean.pdf fixtures/generated/pdf/comments.pdf fixtures/generated/pdf/encrypted.pdf fixtures/generated/pdf/form.pdf fixtures/generated/pdf/report.pdf fixtures/generated/png/bad-checksum.png fixtures/generated/png/clean.png fixtures/generated/png/exif.png fixtures/generated/png/icc.png fixtures/generated/png/text-chunks.png fixtures/generated/png/trailing.png fixtures/generated/tiff/bigtiff.tif fixtures/generated/tiff/camera.dng fixtures/generated/tiff/clean.dng fixtures/generated/tiff/clean.tif fixtures/generated/tiff/deflate.tif fixtures/generated/tiff/geotiff.tif fixtures/generated/tiff/icc.tif fixtures/generated/tiff/jpeg.tif fixtures/generated/tiff/layers.tif fixtures/generated/tiff/pages.tif fixtures/generated/tiff/rotated.tif fixtures/generated/tiff/srgb.tif fixtures/generated/tiff/tagged.tif fixtures/generated/webp/animated.webp fixtures/generated/webp/camera.webp fixtures/generated/webp/clean.webp fixtures/generated/webp/icc.webp fixtures/generated/webp/trailing.webp fixtures/generated/webp/truncated.webp
+exit: 1
+
+fixtures/generated/archive/app.jar ignorado: o MetaScrub não consegue ler este tipo de arquivo
+
+fixtures/generated/archive/bomb.zip falhou: o arquivo passa dos limites de segurança do MetaScrub
+
+fixtures/generated/archive/deep.zip (arquivo ZIP)
+  Risco médio
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas) — não dá para corrigir automaticamente
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/archive/encrypted.zip ignorado: está criptografado
+
+fixtures/generated/archive/photos.tar (arquivo TAR)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza removeria
+    • O endereço da internet de onde foi baixado — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas) — não dá para corrigir automaticamente
+    • Um atalho (link simbólico) interno, mantido e não seguido — não dá para corrigir automaticamente
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/archive/photos.tar.gz (arquivo compactado com gzip)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza removeria
+    • O endereço da internet de onde foi baixado — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas) — não dá para corrigir automaticamente
+    • Um atalho (link simbólico) interno, mantido e não seguido — não dá para corrigir automaticamente
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/archive/photos.zip (arquivo ZIP)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Um arquivo-lixo deixado pelo sistema operacional (pode guardar miniaturas, nomes de arquivos ou endereços de download) — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas) — não dá para corrigir automaticamente
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Um atalho (link simbólico) interno, mantido e não seguido — não dá para corrigir automaticamente
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/archive/traversal.tar falhou: ele contém um arquivo cujo caminho leva para fora dele (como ../), o que poderia sobrescrever outros arquivos ao extrair, então ficou como está
+
+fixtures/generated/archive/traversal.zip falhou: ele contém um arquivo cujo caminho leva para fora dele (como ../), o que poderia sobrescrever outros arquivos ao extrair, então ficou como está
+
+fixtures/generated/audio/appended.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+
+fixtures/generated/audio/chained.opus falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/audio/clean.flac (áudio FLAC)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.mp3 (áudio MP3)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+
+fixtures/generated/audio/clean.ogg (áudio Ogg)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.opus (áudio Ogg)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/clean.wav (áudio WAV)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/audio/compressed.wav (áudio WAV)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+
+fixtures/generated/audio/footer.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+
+fixtures/generated/audio/gain.opus (áudio Ogg)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+
+fixtures/generated/audio/id3.flac (áudio FLAC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+
+fixtures/generated/audio/plain.flac (áudio FLAC)
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/audio/rf64.wav falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/audio/sampler.wav (áudio WAV)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza trocaria por um valor neutro
+    • Data e hora — a limpeza trocaria por um valor neutro
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+
+fixtures/generated/audio/spliced.flac falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/audio/spliced.mp3 falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/audio/spliced.ogg falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/audio/tagged.flac (áudio FLAC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Data e hora — a limpeza removeria
+  Risco baixo
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/audio/tagged.mp3 (áudio MP3)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+    • Detalhes técnicos (codificação, configurações, estatísticas) — fica: o arquivo precisa disso para tocar corretamente (duração, busca, volume, pontos de marcação ou loops)
+
+fixtures/generated/audio/tagged.ogg (áudio Ogg)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Data e hora — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+
+fixtures/generated/audio/tagged.opus (áudio Ogg)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/audio/tagged.wav (áudio WAV)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/bmp/calibrated.bmp (imagem BMP)
+  Risco baixo
+    • Perfil de cor — a limpeza removeria
+
+fixtures/generated/bmp/clean.bmp (imagem BMP)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/bmp/linked.bmp (imagem BMP)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+
+fixtures/generated/bmp/padded.bmp (imagem BMP)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+  Risco médio
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+
+fixtures/generated/bmp/srgb.bmp (imagem BMP)
+  Risco baixo
+    • Perfil de cor — fica: é um perfil padrão, que não revela nada
+
+fixtures/generated/ebook/book.epub (e-book EPUB)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria ou trocaria por um valor neutro
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria ou trocaria por um valor neutro
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/ebook/drm.epub falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/ebook/legacy.epub (e-book EPUB)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza trocaria por um valor neutro
+
+fixtures/generated/gif/animated.gif (imagem GIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/gif/clean.gif (imagem GIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/gif/icc.gif (imagem GIF)
+  Risco baixo
+    • Perfil de cor — a limpeza removeria
+
+fixtures/generated/gif/tagged.gif (imagem GIF)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+
+fixtures/generated/jpeg/camera.jpg (imagem JPEG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/jpeg/clean.jpg (imagem JPEG)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/jpeg/comment.jpg (imagem JPEG)
+  Risco alto
+    • Um comentário — a limpeza removeria
+
+fixtures/generated/jpeg/icc-custom.jpg (imagem JPEG)
+  Risco baixo
+    • Perfil de cor — a limpeza removeria
+
+fixtures/generated/jpeg/icc-standard.jpg (imagem JPEG)
+  Risco baixo
+    • Perfil de cor — fica: é um perfil padrão, que não revela nada
+
+fixtures/generated/jpeg/jpeg-named.png (imagem JPEG)
+  Risco baixo
+    • A extensão do nome do arquivo não corresponde ao tipo real do arquivo — não dá para corrigir automaticamente
+
+fixtures/generated/jpeg/motion-photo.jpg (imagem JPEG)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+
+fixtures/generated/jpeg/multi-picture.jpg (imagem JPEG)
+  Risco alto
+    • Imagens extras escondidas (como mapas de profundidade) — a limpeza removeria
+
+fixtures/generated/jpeg/truncated.jpg falhou: o arquivo está danificado ou não é o que diz ser
+
+fixtures/generated/jpeg/ultra-hdr.jpg (imagem JPEG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Imagens extras escondidas (como mapas de profundidade) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Imagens extras escondidas (como mapas de profundidade) — fica: faz parte da imagem e não mostra nada que a imagem não mostre
+
+fixtures/generated/jpeg/unknown-segment.jpg (imagem JPEG)
+  Risco médio
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+
+fixtures/generated/jpeg/xmp-iptc.jpg (imagem JPEG)
+  Risco alto
+    • Local onde foi criado — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/media/camera.avif (imagem AVIF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Imagens extras escondidas (como mapas de profundidade) — fica: faz parte da imagem e não mostra nada que a imagem não mostre
+
+fixtures/generated/media/camera.heic (imagem HEIC)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Imagens extras escondidas (como mapas de profundidade) — fica: faz parte da imagem e não mostra nada que a imagem não mostre
+
+fixtures/generated/media/clean.avif (imagem AVIF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/media/clean.mp4 (vídeo MP4)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/media/clean.webm (vídeo WebM)
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/media/iphone.mov (vídeo QuickTime)
+  Risco alto
+    • Local onde foi criado — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria ou trocaria por um valor neutro
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+
+fixtures/generated/media/live.webm (vídeo WebM)
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria ou trocaria por um valor neutro
+
+fixtures/generated/media/movie.mkv (vídeo Matroska)
+  Risco alto
+    • Outro arquivo incorporado dentro dele — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria ou trocaria por um valor neutro
+    • Data e hora — a limpeza removeria
+    • Legendas ou títulos de capítulos, que o MetaScrub não verifica — não dá para corrigir automaticamente
+  Risco baixo
+    • Outro arquivo incorporado dentro dele — fica: o arquivo precisa disso para ser exibido corretamente
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/media/phone.mp4 (vídeo MP4)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Data e hora — a limpeza trocaria por um valor neutro
+
+fixtures/generated/media/trailing.mp4 (vídeo MP4)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+
+fixtures/generated/media/voice.m4a (áudio MPEG-4)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+  Risco baixo
+    • Imagem de capa (do álbum ou do audiolivro) — a limpeza removeria
+
+fixtures/generated/media/xmp.avif (imagem AVIF)
+  Risco alto
+    • Local onde foi criado — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/office/budget.ods (planilha OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador) — não dá para corrigir automaticamente
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Macros ou scripts (programas que podem rodar quando o arquivo é aberto) — não dá para corrigir automaticamente
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+
+fixtures/generated/office/budget.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/office/clean.docx (documento do Word)
+  Risco médio
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+
+fixtures/generated/office/clean.odt (texto OpenDocument)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/office/comments.docx (documento do Word)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+
+fixtures/generated/office/comments.odt (texto OpenDocument)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/office/comments.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/office/linked.xlsx (pasta de trabalho do Excel)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador) — não dá para corrigir automaticamente
+  Risco médio
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/office/plans.odp (apresentação OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador) — não dá para corrigir automaticamente
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/office/report.docx (documento do Word)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Nome de uma empresa ou organização — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+
+fixtures/generated/office/report.odt (texto OpenDocument)
+  Risco alto
+    • Conteúdo oculto (texto, planilhas ou slides ocultos, ou anotações do orador) — não dá para corrigir automaticamente
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+
+fixtures/generated/office/signed.odt falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/office/tracked-changes.docx (documento do Word) precisa da sua decisão
+  Risco alto
+    • Alterações controladas (podem conter texto apagado) — precisa da sua decisão
+    • Nome de uma pessoa (autor, artista ou proprietário) — precisa da sua decisão
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Alterações controladas podem esconder texto apagado. Limpe de novo com --accept-changes (mantém o texto como está agora) ou --reject-changes (volta ao texto de antes das alterações).
+
+fixtures/generated/office/tracked-changes.odt falhou: o arquivo usa um recurso que o MetaScrub não consegue tratar com segurança, então ficou como está
+
+fixtures/generated/other/archive.zip (arquivo ZIP)
+  Risco médio
+    • Um arquivo interno que o MetaScrub não consegue ler, mantido como está (ainda pode conter informações escondidas) — não dá para corrigir automaticamente
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/other/legacy.doc ignorado: arquivos do Office em formato antigo (.doc, .xls, .ppt) ou protegidos por senha não são compatíveis
+
+fixtures/generated/other/notes.txt ignorado: o MetaScrub não consegue ler este tipo de arquivo
+
+fixtures/generated/pdf/attachments.pdf (documento PDF)
+  Risco alto
+    • Outro arquivo incorporado dentro dele — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/pdf/clean.pdf (documento PDF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/pdf/comments.pdf (documento PDF)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+
+fixtures/generated/pdf/encrypted.pdf ignorado: está criptografado
+
+fixtures/generated/pdf/form.pdf (documento PDF)
+  Risco alto
+    • Macros ou scripts (programas que podem rodar quando o arquivo é aberto) — não dá para corrigir automaticamente
+    • Valores digitados em campos de formulário — não dá para corrigir automaticamente
+
+fixtures/generated/pdf/report.pdf (documento PDF)
+  Risco alto
+    • Versões anteriores do documento (podem incluir texto removido) — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Uma pequena imagem de prévia (pode mostrar o original antes de cortes ou edições) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Uma propriedade personalizada (detalhes extras adicionados por um programa ou pessoa) — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+    • Configuração de rotação — a limpeza removeria
+
+fixtures/generated/png/bad-checksum.png falhou: o arquivo está danificado ou não é o que diz ser
+
+fixtures/generated/png/clean.png (imagem PNG)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/png/exif.png (imagem PNG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/png/icc.png (imagem PNG)
+  Risco baixo
+    • Perfil de cor — fica: é um perfil padrão, que não revela nada
+
+fixtures/generated/png/text-chunks.png (imagem PNG)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um comentário — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/png/trailing.png (imagem PNG)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+
+fixtures/generated/tiff/bigtiff.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/tiff/camera.dng (foto raw DNG)
+  Risco alto
+    • Um comentário — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Data e hora — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — fica: o arquivo precisa disso para ser exibido corretamente
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • O nome do arquivo (mostra quando foi feito, ou qual celular ou aplicativo o fez) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Imagens extras escondidas (como mapas de profundidade) — fica: faz parte da imagem e não mostra nada que a imagem não mostre
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/tiff/clean.dng (foto raw DNG)
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — fica: o arquivo precisa disso para ser exibido corretamente
+  Risco baixo
+    • Imagens extras escondidas (como mapas de profundidade) — fica: faz parte da imagem e não mostra nada que a imagem não mostre
+
+fixtures/generated/tiff/clean.tif (imagem TIFF)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/tiff/deflate.tif (imagem TIFF)
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/tiff/geotiff.tif (imagem TIFF)
+  Risco alto
+    • Local onde foi criado — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/tiff/icc.tif (imagem TIFF)
+  Risco baixo
+    • Perfil de cor — a limpeza removeria
+
+fixtures/generated/tiff/jpeg.tif (imagem TIFF)
+  Risco alto
+    • Um comentário — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/tiff/layers.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Imagens extras escondidas (como mapas de profundidade) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/tiff/pages.tif (imagem TIFF)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+
+fixtures/generated/tiff/rotated.tif (imagem TIFF)
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+
+fixtures/generated/tiff/srgb.tif (imagem TIFF)
+  Risco baixo
+    • Perfil de cor — fica: é um perfil padrão, que não revela nada
+
+fixtures/generated/tiff/tagged.tif (imagem TIFF)
+  Risco alto
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Um comentário — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+  Risco médio
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Um título, legenda ou palavras-chave — a limpeza removeria
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/webp/animated.webp (imagem WebP)
+  Risco alto
+    • Local onde foi criado — a limpeza removeria
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+  Risco baixo
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/webp/camera.webp (imagem WebP)
+  Risco alto
+    • Nome de uma pessoa (autor, artista ou proprietário) — a limpeza removeria
+    • Número de série da câmera ou do aparelho — a limpeza removeria
+    • Local onde foi criado — a limpeza removeria
+    • Um caminho de arquivo do computador que o criou — a limpeza removeria
+  Risco médio
+    • Marca e modelo de um aparelho (câmera, celular, impressora) — a limpeza removeria
+    • Programa ou aplicativo usado — a limpeza removeria
+    • Data e hora — a limpeza removeria
+    • Um ID único que pode ligar cópias deste arquivo — a limpeza removeria
+    • Metadados que o MetaScrub não reconhece — a limpeza removeria
+  Risco baixo
+    • Configuração de rotação — fica: o arquivo precisa disso para ser exibido corretamente
+    • Detalhes técnicos (codificação, configurações, estatísticas) — a limpeza removeria
+
+fixtures/generated/webp/clean.webp (imagem WebP)
+  Nenhum metadado escondido encontrado.
+
+fixtures/generated/webp/icc.webp (imagem WebP)
+  Risco baixo
+    • Perfil de cor — fica: é um perfil padrão, que não revela nada
+
+fixtures/generated/webp/trailing.webp (imagem WebP)
+  Risco alto
+    • Dados escondidos adicionados depois do conteúdo do arquivo (como o vídeo de uma Motion Photo) — a limpeza removeria
+
+fixtures/generated/webp/truncated.webp falhou: o arquivo está danificado ou não é o que diz ser
+
+95 arquivos seriam limpos, 5 ignorados, 1 precisa da sua decisão, 14 falharam
+Os valores estão ocultos para que este relatório possa ser compartilhado com segurança. Use --show-values para vê-los.

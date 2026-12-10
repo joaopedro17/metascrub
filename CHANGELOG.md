@@ -2,6 +2,12 @@
 
 What changed in each release of MetaScrub, newest first. From 1.0, versions follow [Semantic Versioning](https://semver.org); the [README](README.md#stability) says what that promises.
 
+## Unreleased
+
+### Added
+
+- **Reports in Brazilian Portuguese.** On a system set to Portuguese (on Windows, the display language), what MetaScrub prints is in Brazilian Portuguese: findings, the summary, hints and errors. `METASCRUB_LANG=en` or `pt-BR` chooses. `--json`, `--help`, the manual pages and the diagnostic log stay in English.
+
 ## 1.2.0 — 2026-11-12
 
 ### Added

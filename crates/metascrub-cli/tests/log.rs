@@ -37,6 +37,7 @@ fn metascrub(dir: &Path, args: &[&str], log_level: Option<&str>) -> Output {
         .args(args)
         .current_dir(dir)
         .env("NO_COLOR", "1")
+        .env("METASCRUB_LANG", "en")
         .env_remove("METASCRUB_LOG");
     if let Some(level) = log_level {
         command.env("METASCRUB_LOG", level);
