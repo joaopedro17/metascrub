@@ -1,10 +1,12 @@
-//! End to end: the real window, driven through WebDriver by `tauri-driver`
-//! (WebKitWebDriver on Linux, msedgedriver on Windows). Files are given on
-//! the command line, since dialogs and drag and drop can't be automated.
+//! End to end: the real window, driven through WebDriver. On Linux that's
+//! `tauri-driver` with WebKitWebDriver; on Windows the test talks to Edge's
+//! msedgedriver directly (what `tauri-driver` does there anyway), so its
+//! verbose log can be kept (METASCRUB_DRIVER_LOG). Files are given on the
+//! command line, since dialogs and drag and drop can't be automated.
 //!
 //! Skipped unless METASCRUB_E2E is set; then it needs `tauri-driver` on the
-//! PATH (and `METASCRUB_NATIVE_DRIVER` pointing to msedgedriver on Windows),
-//! and the app built with the frontend inside and the test hook:
+//! PATH (Linux) or METASCRUB_NATIVE_DRIVER pointing to msedgedriver
+//! (Windows), and the app built with the frontend inside and the test hook:
 //! `cargo test -p metascrub-gui --features custom-protocol,e2e --test e2e`
 //!
 //! On Windows, WebDriver hands command-line arguments to WebView2, not to
@@ -34,6 +36,7 @@ impl Drop for Driver {
     fn drop(&mut self) {
         // Asked politely, tauri-driver also stops the native driver it
         // started; killed outright, that one would keep running.
+        // msedgedriver closes its app when killed.
         #[cfg(unix)]
         let _ = Command::new("kill").arg(self.0.id().to_string()).status();
         #[cfg(not(unix))]
@@ -49,12 +52,14 @@ struct Session {
 impl Session {
     fn new(app: &Path, args: &[PathBuf]) -> Self {
         let args: Vec<String> = args.iter().map(|p| p.display().to_string()).collect();
+        let capabilities = if cfg!(windows) {
+            json!({ "browserName": "webview2", "ms:edgeOptions": { "binary": app, "args": args } })
+        } else {
+            json!({ "tauri:options": { "application": app, "args": args } })
+        };
         let response = post(
             "/session",
-            json!({ "capabilities": { "alwaysMatch": { "tauri:options": {
-                "application": app,
-                "args": args,
-            } } } }),
+            json!({ "capabilities": { "alwaysMatch": capabilities } }),
         );
         let id = response["sessionId"]
             .as_str()
@@ -163,13 +168,22 @@ fn get(path: &str) -> Value {
 }
 
 fn start_driver(config: &Path, files: &[PathBuf]) -> Driver {
-    let mut command = Command::new("tauri-driver");
-    if cfg!(windows) {
-        command.env("METASCRUB_E2E_OPEN", std::env::join_paths(files).unwrap());
-    }
-    if let Some(native) = std::env::var_os("METASCRUB_NATIVE_DRIVER") {
-        command.arg("--native-driver").arg(native);
-    }
+    let mut command = if cfg!(windows) {
+        let driver = std::env::var_os("METASCRUB_NATIVE_DRIVER")
+            .expect("METASCRUB_NATIVE_DRIVER must point to msedgedriver.exe");
+        let mut command = Command::new(driver);
+        command
+            .arg("--port=4444")
+            .env("METASCRUB_E2E_OPEN", std::env::join_paths(files).unwrap());
+        if let Some(log) = std::env::var_os("METASCRUB_DRIVER_LOG") {
+            let mut flag = std::ffi::OsString::from("--log-path=");
+            flag.push(log);
+            command.arg("--verbose").arg(flag);
+        }
+        command
+    } else {
+        Command::new("tauri-driver")
+    };
     // The app inherits these: English text, and settings kept out of the
     // user's own folders.
     command
@@ -179,10 +193,14 @@ fn start_driver(config: &Path, files: &[PathBuf]) -> Driver {
         // Its children would otherwise hold the test's output open.
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    let driver = Driver(command.spawn().expect("tauri-driver must be on the PATH"));
+    let driver = Driver(
+        command
+            .spawn()
+            .expect("the WebDriver server must be installed"),
+    );
     let start = Instant::now();
     while ureq::get(&format!("{DRIVER}/status")).call().is_err() {
-        assert!(start.elapsed() < WAIT, "tauri-driver didn't start");
+        assert!(start.elapsed() < WAIT, "the WebDriver server didn't start");
         std::thread::sleep(Duration::from_millis(200));
     }
     driver
