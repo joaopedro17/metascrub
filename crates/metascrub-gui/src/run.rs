@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use metascrub_core::model::FileReport;
+use metascrub_core::model::{FileReport, RunReport};
 use metascrub_core::{
     CancelToken, Command, Observer, Options, OutputMode, Request, TrackedChanges,
 };
@@ -24,6 +24,10 @@ pub struct StartRequest {
     pub output: Output,
     #[serde(default)]
     pub options: AppOptions,
+    /// Update the current results with these files (a file cleaned again
+    /// after a decision) instead of starting over.
+    #[serde(default)]
+    pub update: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -34,7 +38,7 @@ pub enum CommandName {
     Verify,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum Output {
     #[default]
@@ -45,7 +49,7 @@ pub enum Output {
     InPlace,
 }
 
-#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Changes {
     #[default]
@@ -54,7 +58,7 @@ pub enum Changes {
     Reject,
 }
 
-#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppOptions {
     pub keep_color_profile: bool,
@@ -69,6 +73,14 @@ pub struct AppOptions {
     pub rename: bool,
     pub checksums: bool,
     pub show_values: bool,
+}
+
+/// What the app remembers between runs.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    pub output: Output,
+    pub options: AppOptions,
 }
 
 impl StartRequest {
@@ -160,24 +172,36 @@ impl Observer for Forward<'_> {
     }
 }
 
-/// Runs to the end (or until `cancel`), emitting progress on the way, and
-/// returns the closing event so the caller can tidy up before sending it.
+/// Runs to the end (or until `cancel`), emitting progress on the way.
 pub fn run(
     request: &StartRequest,
     text: &Text,
     cancel: &CancelToken,
     emit: &(dyn Fn(RunEvent) + Sync),
-) -> RunEvent {
-    let core = request.to_core();
+) -> RunReport {
     let forward = Forward {
         text,
         tense: request.tense(),
         show_values: request.options.show_values,
         emit,
     };
-    let report = metascrub_core::run(&core, &forward, cancel);
+    metascrub_core::run(&request.to_core(), &forward, cancel)
+}
+
+/// The closing event, with the summary line of everything shown.
+pub fn finished(report: &RunReport, command: Command, dry_run: bool, text: &Text) -> RunEvent {
     RunEvent::Finished {
-        summary: text.summary(&report, core.command, core.dry_run),
+        summary: text.summary(report, command, dry_run),
+    }
+}
+
+/// Puts the files of a later run in place of the same files in `current`.
+pub fn merge(current: &mut RunReport, later: RunReport) {
+    for file in later.files {
+        match current.files.iter_mut().find(|f| f.path == file.path) {
+            Some(old) => *old = file,
+            None => current.files.push(file),
+        }
     }
 }
 
@@ -208,17 +232,19 @@ mod tests {
                 show_values,
                 ..AppOptions::default()
             },
+            update: false,
         }
     }
 
     fn collect(request: &StartRequest, language: Language, cancel: &CancelToken) -> Vec<RunEvent> {
         let events = Mutex::new(Vec::new());
         let text = Text::new(language);
-        let last = run(request, &text, cancel, &|event| {
+        let report = run(request, &text, cancel, &|event| {
             events.lock().unwrap().push(event);
         });
+        let core = request.to_core();
         let mut events = events.into_inner().unwrap();
-        events.push(last);
+        events.push(finished(&report, core.command, core.dry_run, &text));
         events
     }
 
@@ -259,13 +285,23 @@ mod tests {
             Language::English,
             &CancelToken::new(),
         );
-        assert!(files(&hidden)[0].findings.iter().all(|f| f.value.is_none()));
+        assert!(
+            files(&hidden)[0]
+                .findings
+                .iter()
+                .all(|f| f.values.is_empty())
+        );
         let shown = collect(
             &inspect(vec![camera], true),
             Language::English,
             &CancelToken::new(),
         );
-        assert!(files(&shown)[0].findings.iter().any(|f| f.value.is_some()));
+        assert!(
+            files(&shown)[0]
+                .findings
+                .iter()
+                .any(|f| !f.values.is_empty())
+        );
     }
 
     #[test]
@@ -321,5 +357,66 @@ mod tests {
         let mut request = inspect(vec![], false);
         request.dry_run = true;
         assert!(!request.to_core().dry_run);
+    }
+
+    #[test]
+    fn a_later_run_replaces_the_same_files() {
+        let text = Text::new(Language::English);
+        let camera = fixture("jpeg/camera.jpg");
+        let png = fixture("png/text-chunks.png");
+        let mut current = run(
+            &inspect(vec![camera.clone(), png], false),
+            &text,
+            &CancelToken::new(),
+            &|_| {},
+        );
+        let cancel = CancelToken::new();
+        cancel.cancel();
+        let later = run(
+            &inspect(vec![camera.clone()], false),
+            &text,
+            &cancel,
+            &|_| {},
+        );
+        merge(&mut current, later);
+        assert_eq!(current.files.len(), 2);
+        let camera_report = current.files.iter().find(|f| f.path == camera).unwrap();
+        assert!(matches!(
+            camera_report.outcome,
+            metascrub_core::model::Outcome::Failed(_)
+        ));
+    }
+
+    #[test]
+    fn identical_findings_are_listed_once() {
+        let request = inspect(vec![fixture("archive/deep.zip")], true);
+        let events = collect(&request, Language::English, &CancelToken::new());
+        let dates: Vec<_> = files(&events)[0]
+            .findings
+            .iter()
+            .filter(|f| f.what == "Date and time")
+            .collect();
+        assert_eq!(dates.len(), 1, "{dates:?}");
+    }
+
+    #[test]
+    fn settings_survive_a_round_trip() {
+        let settings = Settings {
+            output: Output::Folder {
+                path: PathBuf::from("shared"),
+            },
+            options: AppOptions {
+                rename: true,
+                tracked_changes: Changes::Reject,
+                ..AppOptions::default()
+            },
+        };
+        let json = serde_json::to_string(&settings).unwrap();
+        assert_eq!(serde_json::from_str::<Settings>(&json).unwrap(), settings);
+        // An older or damaged file falls back to the defaults per field.
+        assert_eq!(
+            serde_json::from_str::<Settings>("{}").unwrap(),
+            Settings::default()
+        );
     }
 }

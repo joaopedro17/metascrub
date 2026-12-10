@@ -73,15 +73,31 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev webkit2gtk-driver xvfb
       # The version in package.json's packageManager field.
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile
         working-directory: crates/metascrub-gui/ui
       - run: pnpm build
         working-directory: crates/metascrub-gui/ui
+      - run: pnpm test
+        working-directory: crates/metascrub-gui/ui
       - run: cargo clippy -p metascrub-gui --all-targets --locked -- -D warnings
       - run: cargo test -p metascrub-gui --locked
+      # End to end: the real window, driven through WebDriver. The Windows
+      # runners come with Edge's WebDriver (EDGEWEBDRIVER).
+      - run: cargo install tauri-driver --locked --version 2.2.0
+      - if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+        env:
+          METASCRUB_E2E: "1"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:METASCRUB_NATIVE_DRIVER = Join-Path $env:EDGEWEBDRIVER "msedgedriver.exe"
+          cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+        env:
+          METASCRUB_E2E: "1"
 
   dependencies:
     name: Dependency policy

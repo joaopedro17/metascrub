@@ -1,0 +1,216 @@
+//! End to end: the real window, driven through WebDriver by `tauri-driver`
+//! (WebKitWebDriver on Linux, msedgedriver on Windows). Files are given on
+//! the command line, since dialogs and drag and drop can't be automated.
+//!
+//! Skipped unless METASCRUB_E2E is set; then it needs `tauri-driver` on the
+//! PATH (and `METASCRUB_NATIVE_DRIVER` pointing to msedgedriver on Windows),
+//! and the app built with the frontend inside:
+//! `cargo test -p metascrub-gui --features custom-protocol --test e2e`
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
+
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+const DRIVER: &str = "http://127.0.0.1:4444";
+const ELEMENT: &str = "element-6066-11e4-a52e-4f735466cecf";
+const WAIT: Duration = Duration::from_secs(60);
+
+struct Driver(Child);
+
+impl Drop for Driver {
+    fn drop(&mut self) {
+        // Asked politely, tauri-driver also stops the native driver it
+        // started; killed outright, that one would keep running.
+        #[cfg(unix)]
+        let _ = Command::new("kill").arg(self.0.id().to_string()).status();
+        #[cfg(not(unix))]
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+struct Session {
+    id: String,
+}
+
+impl Session {
+    fn new(app: &Path, args: &[PathBuf]) -> Self {
+        let args: Vec<String> = args.iter().map(|p| p.display().to_string()).collect();
+        let response = post(
+            "/session",
+            json!({ "capabilities": { "alwaysMatch": { "tauri:options": {
+                "application": app,
+                "args": args,
+            } } } }),
+        );
+        let id = response["sessionId"]
+            .as_str()
+            .expect("a session id")
+            .to_owned();
+        Self { id }
+    }
+
+    fn url(&self, rest: &str) -> String {
+        format!("/session/{}{rest}", self.id)
+    }
+
+    fn find_all(&self, css: &str) -> Vec<String> {
+        let found = post(
+            &self.url("/elements"),
+            json!({ "using": "css selector", "value": css }),
+        );
+        found
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e[ELEMENT].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// Waits until `css` matches at least `count` elements.
+    fn wait_for(&self, css: &str, count: usize) -> Vec<String> {
+        let start = Instant::now();
+        loop {
+            let found = self.find_all(css);
+            if found.len() >= count {
+                return found;
+            }
+            assert!(
+                start.elapsed() < WAIT,
+                "timed out waiting for {count} × {css}"
+            );
+            std::thread::sleep(Duration::from_millis(250));
+        }
+    }
+
+    fn text(&self, element: &str) -> String {
+        get(&self.url(&format!("/element/{element}/text")))
+            .as_str()
+            .unwrap()
+            .to_owned()
+    }
+
+    fn click(&self, element: &str) {
+        post(&self.url(&format!("/element/{element}/click")), json!({}));
+    }
+
+    /// Waits until the text of the first `css` element contains `wanted`.
+    fn wait_for_text(&self, css: &str, wanted: &str) -> String {
+        let start = Instant::now();
+        loop {
+            if let Some(element) = self.find_all(css).first() {
+                let text = self.text(element);
+                if text.contains(wanted) {
+                    return text;
+                }
+                assert!(
+                    start.elapsed() < WAIT,
+                    "{css} never said {wanted:?}; last: {text:?}"
+                );
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        let _ = ureq::delete(&format!("{DRIVER}{}", self.url(""))).call();
+    }
+}
+
+fn post(path: &str, body: Value) -> Value {
+    let mut response = ureq::post(&format!("{DRIVER}{path}"))
+        .send_json(body)
+        .unwrap_or_else(|e| panic!("POST {path}: {e}"));
+    response.body_mut().read_json::<Value>().unwrap()["value"].take()
+}
+
+fn get(path: &str) -> Value {
+    let mut response = ureq::get(&format!("{DRIVER}{path}"))
+        .call()
+        .unwrap_or_else(|e| panic!("GET {path}: {e}"));
+    response.body_mut().read_json::<Value>().unwrap()["value"].take()
+}
+
+fn start_driver(config: &Path) -> Driver {
+    let mut command = Command::new("tauri-driver");
+    if let Some(native) = std::env::var_os("METASCRUB_NATIVE_DRIVER") {
+        command.arg("--native-driver").arg(native);
+    }
+    // The app inherits these: English text, and settings kept out of the
+    // user's own folders.
+    command
+        .env("METASCRUB_LANG", "en")
+        .env("XDG_CONFIG_HOME", config)
+        .env("APPDATA", config)
+        // Its children would otherwise hold the test's output open.
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let driver = Driver(command.spawn().expect("tauri-driver must be on the PATH"));
+    let start = Instant::now();
+    while ureq::get(&format!("{DRIVER}/status")).call().is_err() {
+        assert!(start.elapsed() < WAIT, "tauri-driver didn't start");
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    driver
+}
+
+/// Rows carry their path, so finding one doesn't depend on what's visible.
+fn select(session: &Session, name: &str) {
+    let rows = session.wait_for(&format!(".file-row[data-path$=\"{name}\"]"), 1);
+    session.click(&rows[0]);
+}
+
+#[test]
+fn inspect_then_clean_in_the_window() {
+    if std::env::var_os("METASCRUB_E2E").is_none_or(|v| v.is_empty()) {
+        eprintln!("METASCRUB_E2E not set; skipping");
+        return;
+    }
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/generated");
+    let dir = tempfile::tempdir().unwrap();
+    let photo = dir.path().join("camera.jpg");
+    let notes = dir.path().join("notes.txt");
+    std::fs::copy(fixtures.join("jpeg/camera.jpg"), &photo).unwrap();
+    std::fs::copy(fixtures.join("other/notes.txt"), &notes).unwrap();
+    let config = dir.path().join("config");
+    std::fs::create_dir(&config).unwrap();
+
+    let _driver = start_driver(&config);
+    let session = Session::new(
+        Path::new(env!("CARGO_BIN_EXE_metascrub-gui")),
+        &[photo.clone(), notes],
+    );
+
+    // Opening with files inspects them at once.
+    session.wait_for(".file-row", 2);
+    session.wait_for_text(
+        ".progress",
+        "1 file inspected, 1 with hidden metadata, 1 skipped",
+    );
+    select(&session, "camera.jpg");
+    let detail = session.wait_for_text(".detail", "Location where it was created");
+    assert!(detail.contains("will be removed"), "{detail}");
+
+    let clean = session.wait_for("button.primary", 1);
+    session.click(&clean[0]);
+    session.wait_for_text(".progress", "1 file cleaned, 1 skipped");
+    select(&session, "camera.jpg");
+    session.wait_for_text(".detail", "Cleaned");
+    assert!(dir.path().join("camera.clean.jpg").is_file());
+    // Cleaning writes copies: the original is untouched.
+    assert_eq!(
+        std::fs::read(&photo).unwrap(),
+        std::fs::read(fixtures.join("jpeg/camera.jpg")).unwrap()
+    );
+}
