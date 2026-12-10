@@ -4,8 +4,12 @@
 //!
 //! Skipped unless METASCRUB_E2E is set; then it needs `tauri-driver` on the
 //! PATH (and `METASCRUB_NATIVE_DRIVER` pointing to msedgedriver on Windows),
-//! and the app built with the frontend inside:
-//! `cargo test -p metascrub-gui --features custom-protocol --test e2e`
+//! and the app built with the frontend inside and the test hook:
+//! `cargo test -p metascrub-gui --features custom-protocol,e2e --test e2e`
+//!
+//! On Windows, WebDriver hands command-line arguments to WebView2, not to
+//! the app, so the files go in METASCRUB_E2E_OPEN (read only with the `e2e`
+//! feature). Elsewhere they're real command-line arguments.
 
 #![allow(
     clippy::unwrap_used,
@@ -158,8 +162,11 @@ fn get(path: &str) -> Value {
     value(path, agent().get(&format!("{DRIVER}{path}")).call())
 }
 
-fn start_driver(config: &Path) -> Driver {
+fn start_driver(config: &Path, files: &[PathBuf]) -> Driver {
     let mut command = Command::new("tauri-driver");
+    if cfg!(windows) {
+        command.env("METASCRUB_E2E_OPEN", std::env::join_paths(files).unwrap());
+    }
     if let Some(native) = std::env::var_os("METASCRUB_NATIVE_DRIVER") {
         command.arg("--native-driver").arg(native);
     }
@@ -202,11 +209,10 @@ fn inspect_then_clean_in_the_window() {
     let config = dir.path().join("config");
     std::fs::create_dir(&config).unwrap();
 
-    let _driver = start_driver(&config);
-    let session = Session::new(
-        Path::new(env!("CARGO_BIN_EXE_metascrub-gui")),
-        &[photo.clone(), notes],
-    );
+    let files = [photo.clone(), notes];
+    let _driver = start_driver(&config, &files);
+    let args: &[PathBuf] = if cfg!(windows) { &[] } else { &files };
+    let session = Session::new(Path::new(env!("CARGO_BIN_EXE_metascrub-gui")), args);
 
     // Opening with files inspects them at once.
     session.wait_for(".file-row", 2);

@@ -161,9 +161,14 @@ fn path_text(path: FilePath) -> Option<String> {
 /// to inspect as soon as the window opens.
 #[tauri::command]
 pub fn startup_paths() -> Vec<String> {
-    std::env::args_os()
-        .skip(1)
-        .map(PathBuf::from)
+    let given = std::env::args_os().skip(1).map(PathBuf::from);
+    #[cfg(feature = "e2e")]
+    let given = given.chain(
+        std::env::var_os("METASCRUB_E2E_OPEN")
+            .map(|list| std::env::split_paths(&list).collect::<Vec<_>>())
+            .unwrap_or_default(),
+    );
+    given
         .filter(|path| path.exists())
         .map(|path| path.to_string_lossy().into_owned())
         .collect()

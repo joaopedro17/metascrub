@@ -68,7 +68,7 @@ gui-check: gui-ui
 # tauri-driver) and, on Linux, WebKitWebDriver (the webkitgtk-webdriver
 # package; webkit2gtk-driver before Ubuntu 26.04)
 gui-e2e $METASCRUB_E2E="1": gui-ui
-    cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+    cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
 
 # Run the desktop app, reloading the window when the frontend changes
 [working-directory: 'crates/metascrub-gui/ui']

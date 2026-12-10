@@ -30,6 +30,10 @@ tauri-build.workspace = true
 # The frontend built into the program instead of loaded from the Vite dev
 # server: what releases and the end-to-end tests run.
 custom-protocol = ["tauri/custom-protocol"]
+# Lets the end-to-end test give files in METASCRUB_E2E_OPEN, for Windows,
+# where WebDriver hands command-line arguments to WebView2 instead of the
+# app. Never in releases.
+e2e = []
 
 [lints]
 workspace = true

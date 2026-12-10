@@ -101,11 +101,11 @@ jobs:
           Expand-Archive edgedriver.zip -DestinationPath "$env:RUNNER_TEMP\edgedriver"
           "METASCRUB_NATIVE_DRIVER=$env:RUNNER_TEMP\edgedriver\msedgedriver.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
       - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+        run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
         env:
           METASCRUB_E2E: "1"
       - if: runner.os == 'Windows'
-        run: cargo test -p metascrub-gui --features custom-protocol --locked --test e2e
+        run: cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
         env:
           METASCRUB_E2E: "1"
 
