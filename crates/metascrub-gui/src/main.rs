@@ -7,6 +7,7 @@
 mod commands;
 mod run;
 mod view;
+mod window;
 
 use metascrub_text::{Language, Text};
 
@@ -16,6 +17,7 @@ fn main() {
         // Its Rust side only: the window has no dialog permissions.
         .plugin(tauri_plugin_dialog::init())
         .manage(commands::AppState::new(text))
+        .setup(|app| Ok(window::open(app)?))
         .invoke_handler(tauri::generate_handler![
             commands::start,
             commands::stop,

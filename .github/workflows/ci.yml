@@ -104,11 +104,13 @@ jobs:
         run: xvfb-run --auto-servernum cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
         env:
           METASCRUB_E2E: "1"
-      # The app must start and stay open; if it quits, show why.
+      # The app must start and stay open; if it quits, show why. Also shows
+      # whether WebView2 opens the debugging port WebDriver needs.
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
           cargo build -p metascrub-gui --features custom-protocol,e2e --locked
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
           $app = Start-Process target\debug\metascrub-gui.exe -PassThru `
             -RedirectStandardOutput app-out.txt -RedirectStandardError app-err.txt
           Start-Sleep -Seconds 15
@@ -118,6 +120,15 @@ jobs:
             exit 1
           }
           Write-Output "The app is running after 15 seconds."
+          try {
+            $version = Invoke-WebRequest http://127.0.0.1:9222/json/version -TimeoutSec 5 -UseBasicParsing
+            Write-Output "Debugging port open: $($version.Content)"
+          } catch {
+            Write-Output "Debugging port closed: $_"
+          }
+          $profile = Join-Path $env:LOCALAPPDATA "io.github.joaopedro17.metascrub"
+          Get-ChildItem $profile -Depth 1 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+          Write-Output "DevToolsActivePort there: $(Test-Path (Join-Path $profile 'EBWebView\DevToolsActivePort'))"
           Stop-Process -Id $app.Id
       - if: runner.os == 'Windows'
         run: cargo test -p metascrub-gui --features custom-protocol,e2e --locked --test e2e
