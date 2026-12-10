@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/metascrub-core", "crates/metascrub-text", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
+members = ["crates/metascrub-core", "crates/metascrub-text", "crates/metascrub-cli", "crates/metascrub-gui", "tools/make-fixtures", "tools/make-manifests"]
+# The desktop app needs WebKitGTK on Linux and its frontend built first, so
+# a plain `cargo build` or `cargo test` at the root leaves it out.
+default-members = ["crates/metascrub-core", "crates/metascrub-text", "crates/metascrub-cli", "tools/make-fixtures", "tools/make-manifests"]
 exclude = ["fuzz"]
 
 [workspace.package]
@@ -39,6 +42,8 @@ serde_json = "=1.0.157"
 sha1 = { version = "=0.11.0", default-features = false }
 sha2 = { version = "=0.11.1", default-features = false }
 tar = { version = "=0.4.46", default-features = false }
+tauri = "=2.13.0"
+tauri-build = "=2.8.0"
 tempfile = "=3.27.0"
 unic-langid = "=0.9.6"
 walkdir = "=2.5.0"

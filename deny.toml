@@ -19,8 +19,31 @@ allow = [
     "BSD-2-Clause",
     # encoding_rs and brotli's allocators (PDF reading, through lopdf).
     "BSD-3-Clause",
+    # The desktop app, through Tauri: foldhash and zlib-rs (Zlib),
+    # target-lexicon (build only).
+    "Zlib",
+    "Apache-2.0 WITH LLVM-exception",
 ]
 confidence-threshold = 0.9
+
+# MPL-2.0 is copyleft per file: fine in an MIT/Apache app as long as these
+# crates' own source stays available (it is, on crates.io). Allowed only for
+# the crates Tauri needs, so a new MPL dependency still needs a decision.
+[[licenses.exceptions]]
+allow = ["MPL-2.0"]
+crate = "cssparser"
+[[licenses.exceptions]]
+allow = ["MPL-2.0"]
+crate = "cssparser-macros"
+[[licenses.exceptions]]
+allow = ["MPL-2.0"]
+crate = "selectors"
+[[licenses.exceptions]]
+allow = ["MPL-2.0"]
+crate = "dtoa-short"
+[[licenses.exceptions]]
+allow = ["MPL-2.0"]
+crate = "option-ext"
 
 [bans]
 multiple-versions = "warn"

@@ -233,3 +233,12 @@ error-folder = '{ $path }' is a folder. Use -r to process folders and everything
 log-written = Diagnostic log written to
 log-not-created = couldn't create the log file
 log-level = METASCRUB_LOG must be one of off, error, warn, info, debug or trace
+
+## Desktop app
+
+app-drop-here = Drop files or folders here
+app-inspect = Inspect
+app-clean = Clean
+app-stop = Stop
+app-stopping = Stopping after the files in progress…
+app-busy = Wait for the current run to finish, or stop it.

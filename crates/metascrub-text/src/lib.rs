@@ -8,9 +8,10 @@ use std::path::Path;
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
+use metascrub_core::Command;
 use metascrub_core::model::{
-    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, Risk,
-    SkipReason, Value,
+    Decision, Disposition, FailureKind, Finding, FindingKind, FormatId, KeepReason, Outcome, Risk,
+    RunReport, SkipReason, Value,
 };
 use unic_langid::LanguageIdentifier;
 
@@ -283,6 +284,105 @@ impl Text {
     }
 }
 
+impl Text {
+    /// The parts of the summary line, to be joined with ", ".
+    pub fn summary(&self, report: &RunReport, command: Command, dry_run: bool) -> Vec<String> {
+        let summary = report.summary();
+        let mut parts = match command {
+            Command::Verify => vec![self.get_with(
+                "summary-verified",
+                &[
+                    ("count", summary.verified.into()),
+                    ("remaining", summary.remaining_metadata.into()),
+                ],
+            )],
+            Command::Clean => {
+                let (cleaned, copied, removed) = if dry_run {
+                    (
+                        "summary-would-clean",
+                        "summary-would-copy",
+                        "summary-junk-would-remove",
+                    )
+                } else {
+                    ("summary-cleaned", "summary-copied", "summary-junk-removed")
+                };
+                let mut parts = vec![self.count(cleaned, summary.cleaned)];
+                if summary.copied > 0 {
+                    parts.push(self.count(copied, summary.copied));
+                }
+                if summary.removed > 0 {
+                    parts.push(self.count(removed, summary.removed));
+                }
+                parts
+            }
+            _ => {
+                let with_metadata = report
+                    .files
+                    .iter()
+                    .filter(|f| {
+                        f.outcome == Outcome::Inspected
+                            && f.findings
+                                .iter()
+                                .any(|finding| !finding.disposition.is_acceptable_after_cleaning())
+                    })
+                    .count();
+                vec![self.get_with(
+                    "summary-inspected",
+                    &[
+                        ("count", summary.inspected.into()),
+                        ("metadata", with_metadata.into()),
+                    ],
+                )]
+            }
+        };
+        if summary.skipped > 0 {
+            parts.push(self.count("summary-skipped", summary.skipped));
+        }
+        // Counted as failed in JSON, but nothing went wrong.
+        let decisions = report
+            .files
+            .iter()
+            .filter(|f| matches!(f.outcome, Outcome::NeedsDecision(_)))
+            .count();
+        if decisions > 0 {
+            parts.push(self.count("summary-decisions", decisions));
+        }
+        let failed = summary.failed.saturating_sub(decisions);
+        if failed > 0 {
+            parts.push(self.count("summary-failed", failed));
+        }
+        if summary.cancelled > 0 {
+            parts.push(self.count("summary-cancelled", summary.cancelled));
+        }
+        parts
+    }
+
+    /// Every message that takes no arguments, for interfaces that show
+    /// them as they are (the desktop app's labels and buttons).
+    pub fn plain_messages(&self) -> Vec<(String, String)> {
+        let source = match self.language {
+            Language::English => ENGLISH,
+            Language::Portuguese => PORTUGUESE,
+        };
+        source
+            .lines()
+            .filter_map(|line| line.split_once(" =").map(|(id, _)| id))
+            .filter(|id| {
+                id.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            })
+            .filter_map(|id| {
+                let pattern = self.bundle.get_message(id)?.value()?;
+                let mut errors = Vec::new();
+                let text = self.bundle.format_pattern(pattern, None, &mut errors);
+                errors
+                    .is_empty()
+                    .then(|| (id.to_owned(), text.into_owned()))
+            })
+            .collect()
+    }
+}
+
 fn format_id(format: FormatId) -> &'static str {
     match format {
         FormatId::Jpeg => "format-jpeg",
@@ -391,6 +491,14 @@ mod tests {
             Vec::<&String>::new(),
             "missing in en.ftl"
         );
+    }
+
+    #[test]
+    fn plain_messages_leave_out_those_with_arguments() {
+        let messages = Text::new(Language::Portuguese).plain_messages();
+        assert!(messages.contains(&("risk-high".to_owned(), "Risco alto".to_owned())));
+        assert!(!messages.iter().any(|(id, _)| id == "summary-cleaned"));
+        assert!(!messages.iter().any(|(id, _)| id == "disposition-remove"));
     }
 
     #[test]

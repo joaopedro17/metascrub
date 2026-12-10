@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+main {
+  padding: 1rem;
+}
+
+.drop {
+  border: 2px dashed currentColor;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.summary {
+  font-weight: bold;
+}
+
+.kind {
+  opacity: 0.7;
+}
+
+.high {
+  color: #c62828;
+}
+
+.medium {
+  color: #b26a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .high {
+    color: #ef9a9a;
+  }
+
+  .medium {
+    color: #ffcc80;
+  }
+}

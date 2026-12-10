@@ -17,14 +17,14 @@ fmt:
 fmt-check:
     cargo fmt --all --check
 
-# Lint with warnings treated as errors
+# Lint with warnings treated as errors (the desktop app: `just gui-check`)
 lint:
-    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo clippy --workspace --exclude metascrub-gui --all-targets --locked -- -D warnings
 
 # Run all tests; like CI, fails if exiftool isn't installed or the
 # temporary folder doesn't allow extended attributes
 test $METASCRUB_REQUIRE_EXIFTOOL="1" $METASCRUB_REQUIRE_FS_ATTRIBUTES="1":
-    cargo test --workspace --locked
+    cargo test --workspace --exclude metascrub-gui --locked
 
 # Check dependency licenses, advisories and sources (needs cargo-deny)
 deny:
@@ -51,3 +51,20 @@ manifests version:
 # Run MetaScrub, e.g. `just run inspect photo.jpg`
 run *args:
     cargo run -q -p metascrub -- {{args}}
+
+# Build the desktop app's frontend; needs Node and pnpm
+[working-directory: 'crates/metascrub-gui/ui']
+gui-ui:
+    pnpm install --frozen-lockfile
+    pnpm build
+
+# Lint and test the desktop app, like CI; needs WebKitGTK on Linux
+gui-check: gui-ui
+    cargo clippy -p metascrub-gui --all-targets --locked -- -D warnings
+    cargo test -p metascrub-gui --locked
+
+# Run the desktop app, reloading the window when the frontend changes
+[working-directory: 'crates/metascrub-gui/ui']
+gui $TAURI_APP_PATH="..":
+    pnpm install --frozen-lockfile
+    pnpm tauri dev

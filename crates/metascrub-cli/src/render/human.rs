@@ -1,9 +1,10 @@
 use std::io::{self, Write};
 
 use anstyle::{AnsiColor, Style};
+use metascrub_core::Command;
 use metascrub_core::model::{
     Disposition, FailureKind, FileReport, Finding, FindingKind, KeepReason, Location, Outcome,
-    Risk, RunReport, Summary,
+    Risk, RunReport,
 };
 
 use super::{Mode, Settings, Verbosity};
@@ -273,54 +274,12 @@ fn merges(a: Disposition, b: Disposition) -> bool {
 fn render_summary(report: &RunReport, settings: &Settings, out: &mut dyn Write) -> io::Result<()> {
     let text = settings.text;
     let summary = report.summary();
-    let mut parts = match settings.mode {
-        Mode::Inspect => {
-            let with_metadata = report
-                .files
-                .iter()
-                .filter(|f| {
-                    f.outcome == Outcome::Inspected
-                        && f.findings
-                            .iter()
-                            .any(|finding| !finding.disposition.is_acceptable_after_cleaning())
-                })
-                .count();
-            vec![text.get_with(
-                "summary-inspected",
-                &[
-                    ("count", summary.inspected.into()),
-                    ("metadata", with_metadata.into()),
-                ],
-            )]
-        }
-        Mode::Clean { dry_run } => {
-            let (cleaned, copied, removed) = if dry_run {
-                (
-                    "summary-would-clean",
-                    "summary-would-copy",
-                    "summary-junk-would-remove",
-                )
-            } else {
-                ("summary-cleaned", "summary-copied", "summary-junk-removed")
-            };
-            let mut parts = vec![text.count(cleaned, summary.cleaned)];
-            if summary.copied > 0 {
-                parts.push(text.count(copied, summary.copied));
-            }
-            if summary.removed > 0 {
-                parts.push(text.count(removed, summary.removed));
-            }
-            parts
-        }
-        Mode::Verify => vec![text.get_with(
-            "summary-verified",
-            &[
-                ("count", summary.verified.into()),
-                ("remaining", summary.remaining_metadata.into()),
-            ],
-        )],
+    let (command, dry_run) = match settings.mode {
+        Mode::Inspect => (Command::Inspect, false),
+        Mode::Clean { dry_run } => (Command::Clean, dry_run),
+        Mode::Verify => (Command::Verify, false),
     };
-    parts.extend(problems(report, &summary, text));
+    let parts = text.summary(report, command, dry_run);
     writeln!(out, "{BOLD}{}{BOLD:#}", parts.join(", "))?;
 
     if settings.verbosity == Verbosity::Quiet {
@@ -368,28 +327,4 @@ fn shown<'a>(file: &'a FileReport, settings: &Settings) -> Vec<&'a Finding> {
         | Outcome::WouldRemove => Vec::new(),
         _ => file.findings.iter().collect(),
     }
-}
-
-fn problems(report: &RunReport, summary: &Summary, text: &Text) -> Vec<String> {
-    let mut parts = Vec::new();
-    if summary.skipped > 0 {
-        parts.push(text.count("summary-skipped", summary.skipped));
-    }
-    // Counted as failed in JSON, but nothing went wrong.
-    let decisions = report
-        .files
-        .iter()
-        .filter(|f| matches!(f.outcome, Outcome::NeedsDecision(_)))
-        .count();
-    if decisions > 0 {
-        parts.push(text.count("summary-decisions", decisions));
-    }
-    let failed = summary.failed - decisions;
-    if failed > 0 {
-        parts.push(text.count("summary-failed", failed));
-    }
-    if summary.cancelled > 0 {
-        parts.push(text.count("summary-cancelled", summary.cancelled));
-    }
-    parts
 }
