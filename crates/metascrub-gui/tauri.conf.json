@@ -36,6 +36,9 @@
     "longDescription": "MetaScrub finds and removes hidden information in photos, documents, audio, video and archives, entirely on your computer.",
     "license": "MIT OR Apache-2.0",
     "homepage": "https://github.com/joaopedro17/metascrub",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": {
+      "signingIdentity": "-"
+    }
   }
 }

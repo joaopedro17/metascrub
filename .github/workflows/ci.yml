@@ -318,9 +318,80 @@ jobs:
           path: ${{ env.ARCHIVE }}.*
           if-no-files-found: error
 
+  # The desktop app's installers. Linux packages are built on the oldest
+  # Ubuntu runner so they also install on older distributions (glibc).
+  installers:
+    name: Installers (${{ matrix.name }})
+    needs: [version]
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis }
+          - { name: windows-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, bundles: nsis }
+          - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,rpm" }
+          - { name: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: "deb,rpm" }
+          - { name: macos-universal, os: macos-latest, target: universal-apple-darwin, bundles: dmg }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PREFIX: MetaScrub-v${{ needs.version.outputs.version }}-${{ matrix.name }}
+      TAURI_APP_PATH: ..
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - if: matrix.target == 'universal-apple-darwin'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - if: matrix.target != 'universal-apple-darwin'
+        run: rustup target add ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev
+      - run: npm install --global pnpm@11.17.0
+      - run: pnpm install --frozen-lockfile
+        working-directory: crates/metascrub-gui/ui
+      # The Windows installer carries the CLI (tauri.windows.conf.json).
+      - if: runner.os == 'Windows'
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }} -p metascrub
+          mkdir -p target/installer
+          cp "target/${{ matrix.target }}/release/metascrub.exe" target/installer/
+      - run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        working-directory: crates/metascrub-gui/ui
+      - name: Collect
+        run: |
+          bundle="target/${{ matrix.target }}/release/bundle"
+          mkdir dist
+          case "${{ matrix.name }}" in
+            windows-*)
+              cp "$bundle"/nsis/*-setup.exe "dist/$PREFIX-setup.exe"
+              # Portable: the app alone, nothing installed.
+              cp "target/${{ matrix.target }}/release/metascrub-gui.exe" "dist/$PREFIX-portable.exe" ;;
+            linux-*)
+              cp "$bundle"/deb/*.deb "dist/$PREFIX.deb"
+              cp "$bundle"/rpm/*.rpm "dist/$PREFIX.rpm" ;;
+            macos-*)
+              cp "$bundle"/dmg/*.dmg "dist/$PREFIX.dmg" ;;
+          esac
+          ls -l dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          # metascrub-*: picked up by the release job with the CLI archives.
+          name: metascrub-app-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
   release:
     name: Attach binaries
-    needs: [version, build]
+    needs: [version, build, installers]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -342,7 +413,7 @@ jobs:
   # publish the draft again to rerun everything.
   unpublish:
     name: Turn the release back into a draft
-    needs: [test, dependencies, version, licenses, docs, sbom, build, release]
+    needs: [test, app, dependencies, version, licenses, docs, sbom, build, installers, release]
     if: failure() && github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
