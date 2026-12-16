@@ -8,6 +8,7 @@
 // `>>` would write UTF-16).
 
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -72,6 +73,8 @@ function sbom(version) {
   const bom = {
     bomFormat: "CycloneDX",
     specVersion: "1.5",
+    // GitHub's attestation action refuses a CycloneDX file without one.
+    serialNumber: `urn:uuid:${randomUUID()}`,
     version: 1,
     metadata: {
       component: { type: "application", name: "metascrub-gui-frontend", version },

@@ -403,7 +403,23 @@ jobs:
         run: rustup target add ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libdbus-1-dev
-      - run: npm install --global pnpm@11.17.0
+      # On the Ubuntu 22.04 runners pnpm wasn't found after this, though
+      # npm's global folder should be on PATH; add it if it isn't, and say
+      # where pnpm went if it still can't be found.
+      - name: Install pnpm
+        run: |
+          npm install --global pnpm@11.17.0
+          bin="$(npm prefix --global)/bin"
+          if ! command -v pnpm > /dev/null && [ -x "$bin/pnpm" ]; then
+            echo "$bin" >> "$GITHUB_PATH"
+            export PATH="$bin:$PATH"
+          fi
+          if ! command -v pnpm > /dev/null; then
+            echo "::error::pnpm isn't on PATH. npm's global folder: $(npm prefix --global)"
+            ls -l "$bin" || true
+            exit 1
+          fi
+          echo "pnpm $(pnpm --version) at $(command -v pnpm), Node $(node --version)"
       - run: pnpm install --frozen-lockfile
         working-directory: crates/metascrub-gui/ui
       # What installer.conf.json puts in: the license list, and on Windows
