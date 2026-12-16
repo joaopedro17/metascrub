@@ -2,37 +2,69 @@
 
 > Remove hidden metadata from your files.
 
-MetaScrub is a cross-platform command-line tool that inspects and removes hidden metadata (location, device, author, dates, download sources) from files and folders, so you can share them without leaking personal information.
+MetaScrub is a desktop app and command-line tool for Windows, macOS and Linux that inspects and removes hidden metadata (location, device, author, dates, download sources) from files and folders, so you can share them without leaking personal information.
 
 **Status:** early development. `inspect`, `clean` and `verify` work for JPEG, PNG, WebP, GIF, BMP, TIFF, HEIC and AVIF images, DNG raw photos, MP4, QuickTime, Matroska (MKV) and WebM videos, M4A, MP3, FLAC, Ogg Vorbis, Opus and WAV audio, Word, Excel, PowerPoint, OpenDocument (LibreOffice) and PDF documents, EPUB e-books, ZIP, TAR and `.tar.gz` archives, and whole folders (`-r`).
 
 ## Install
 
-| System | Command |
-|---|---|
-| macOS, Linux ([Homebrew](https://brew.sh)) | `brew install joaopedro17/metascrub/metascrub` |
-| Windows ([Scoop](https://scoop.sh)) | `scoop bucket add metascrub https://github.com/joaopedro17/scoop-metascrub`, then `scoop install metascrub` |
-| Arch Linux ([AUR](https://aur.archlinux.org/packages/metascrub-bin)) | `yay -S metascrub-bin`, or with any AUR helper |
-| Any system with [Rust](https://rustup.rs) | `cargo install metascrub --locked` (builds it from source) |
+### Desktop app
 
-Homebrew, Scoop and the AUR install the same files as the releases page, below; Homebrew and the AUR also install the manual pages and tab completion.
+Download the installer for your system from the [releases page](https://github.com/joaopedro17/metascrub/releases):
+
+| System | File |
+|---|---|
+| Windows 10 and 11 | `MetaScrub-v2.0.0-windows-x64-setup.exe` (`arm64` for ARM PCs) |
+| macOS 10.13 and later | `MetaScrub-v2.0.0-macos-universal.dmg` (Intel and Apple silicon) |
+| Debian, Ubuntu | `MetaScrub-v2.0.0-linux-x64.deb` (`arm64` for ARM) |
+| Fedora, openSUSE | `MetaScrub-v2.0.0-linux-x64.rpm` (`arm64` for ARM) |
+
+- **Windows:** the installer needs no administrator rights. After installing, it offers to add the `metascrub` command, so you can also use it from a terminal; it's off unless you tick it, and uninstalling removes it again. The `-portable.exe` runs without installing anything; it needs WebView2, which Windows 10 and 11 already have.
+- **macOS:** open the `.dmg` and drag MetaScrub to Applications.
+- **Linux:** `sudo apt install ./MetaScrub-v2.0.0-linux-x64.deb` or `sudo dnf install ./MetaScrub-v2.0.0-linux-x64.rpm`, which also installs WebKitGTK if it's missing. MetaScrub then appears among your apps; from a terminal it's `metascrub-gui`.
+
+The app is in English or Brazilian Portuguese, following your system's language. Like the command, it works entirely on your computer: it never connects to the internet.
+
+The installers aren't signed with an Apple or Microsoft certificate yet, so the first start needs one extra step:
+
+- **macOS:** the first time, macOS says it can't check MetaScrub for malicious software. Open System Settings → Privacy & Security, scroll down to the message about MetaScrub and choose *Open Anyway*. (Right-click → *Open* no longer does this on recent macOS.)
+- **Windows:** SmartScreen may say "Windows protected your PC". Choose *More info* → *Run anyway*.
+
+### Command line
+
+With [Rust](https://rustup.rs) installed, on any system:
+
+```bash
+cargo install metascrub --locked
+```
+
+This builds it from source. Or download a ready-made build, below. (On Windows, the app's installer can add the command too.)
 
 ### Download
 
 Download the archive for your system from the [releases page](https://github.com/joaopedro17/metascrub/releases), extract it and put `metascrub` (`metascrub.exe` on Windows) somewhere on your `PATH`. Each release lists SHA-256 checksums in `SHA256SUMS`.
 
-To check that a download was built by this project's GitHub workflow from its source, and not changed since, use the [GitHub CLI](https://cli.github.com):
+To check that a download (an archive or an installer) was built by this project's GitHub workflow from its source, and not changed since, use the [GitHub CLI](https://cli.github.com):
 
 ```bash
 gh attestation verify metascrub-v1.2.0-x86_64-unknown-linux-musl.tar.gz --repo joaopedro17/metascrub
 ```
 
-Next to each archive, `.cdx.json` is its software bill of materials: every library in that binary, in [CycloneDX](https://cyclonedx.org) format. It's attested too (add `--predicate-type https://cyclonedx.org/bom` to check it).
+Next to each archive and installer, `.cdx.json` is its software bill of materials: every library in that binary, in [CycloneDX](https://cyclonedx.org) format. The app also has `-frontend.cdx.json`, for the JavaScript packages in its window. They're attested too (add `--predicate-type https://cyclonedx.org/bom` to check them). The licenses of everything built in are in `THIRD-PARTY-LICENSES.md`, inside each archive and installer.
 
 The binaries aren't signed with an Apple or Microsoft certificate, so the first run needs one extra step:
 
 - **macOS:** `xattr -d com.apple.quarantine metascrub`, or allow it in System Settings → Privacy & Security.
 - **Windows:** SmartScreen may warn about an unknown publisher; choose *More info* → *Run anyway*.
+
+### Code signing policy
+
+Windows releases will be signed once the project's application to [SignPath Foundation](https://signpath.org) is approved.
+
+- Committers and reviewers: [joaopedro17](https://github.com/joaopedro17)
+- Approver: [joaopedro17](https://github.com/joaopedro17)
+
+Only files built by this repository's GitHub workflow from its tagged source will be signed, and each release is approved by hand. MetaScrub doesn't send any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ### Tab completion and manual pages
 
@@ -272,6 +304,16 @@ Then run `just` to list the commands. The main ones:
 | `just run inspect photo.jpg` | Run MetaScrub from the source |
 | `just fixtures` | Regenerate the test fixtures and the expected test output (needs ffmpeg, and libheif's `heif-enc` with its x265 and aom plugins) |
 | `just fuzz jpeg 600` | Fuzz a parser for 10 minutes (Linux/macOS, nightly Rust) |
+
+The desktop app's commands need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io) (`npm install --global pnpm`), and on Linux WebKitGTK (`sudo apt install libwebkit2gtk-4.1-dev`):
+
+| Command | What it does |
+|---|---|
+| `just gui` | Run the app, reloading the window when the frontend changes |
+| `just gui-check` | The app's lints and tests, as in CI |
+| `just gui-e2e` | Drive the real window end to end (needs [tauri-driver](https://crates.io/crates/tauri-driver)) |
+| `just gui-bundle` | Build the installers for this system (needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), `cargo install cargo-about --locked --features cli`) |
+| `just gui-icons` | Redraw the app icons from `crates/metascrub-gui/icons/source` (Linux and macOS) |
 
 `just check` also needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) (`cargo install cargo-deny --locked`).
 

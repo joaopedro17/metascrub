@@ -75,3 +75,58 @@ gui-e2e $METASCRUB_E2E="1": gui-ui
 gui $TAURI_APP_PATH="..":
     pnpm install --frozen-lockfile
     pnpm tauri dev
+
+# List the licenses of everything built into the desktop app, crates and
+# npm packages (target/installer); needs cargo-about (cargo install
+# cargo-about --locked --version 0.9.3 --features cli)
+[working-directory: 'crates/metascrub-gui/ui']
+gui-licenses:
+    pnpm install --frozen-lockfile
+    node -e "require('fs').mkdirSync('../../../target/installer', { recursive: true })"
+    cargo about generate --fail -c ../about.toml --manifest-path ../Cargo.toml ../../../about.hbs -o ../../../target/installer/THIRD-PARTY-LICENSES.md
+    node scripts/third-party.mjs notices ../../../target/installer/THIRD-PARTY-LICENSES.md
+
+# Build the desktop app's installers for this system (target/release/bundle)
+[unix]
+[working-directory: 'crates/metascrub-gui/ui']
+gui-bundle $TAURI_APP_PATH="..": gui-licenses
+    pnpm tauri build --config ../installer.conf.json
+
+# Build the desktop app's installers for this system (target/release/bundle)
+# The Windows installer carries the CLI, built first
+[windows]
+[working-directory: 'crates/metascrub-gui/ui']
+gui-bundle $TAURI_APP_PATH="..": gui-licenses
+    cargo build --release --locked -p metascrub
+    Copy-Item ../../../target/release/metascrub.exe ../../../target/installer/
+    pnpm tauri build --config ../installer.windows.conf.json
+
+# Redraw the app icons from icons/source/*.svg; the .ico takes the
+# simplified drawing up to 32 pixels, macOS gets Apple's margin
+[unix]
+[working-directory: 'crates/metascrub-gui/ui']
+gui-icons:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(mktemp -d)
+    trap 'rm -rf "$out"' EXIT
+    src=../icons/source
+    pnpm -s tauri icon "$src/logo.svg" -o "$out/full" > /dev/null 2>&1
+    pnpm -s tauri icon "$src/logo.svg" -p 48,64,256 -o "$out/large" > /dev/null 2>&1
+    pnpm -s tauri icon "$src/logo-small.svg" -p 16,20,24,32 -o "$out/small" > /dev/null 2>&1
+    pnpm -s tauri icon "$src/logo-macos.svg" -o "$out/macos" > /dev/null 2>&1
+    cp "$out/full/"{128x128.png,icon.png} ../icons/
+    cp "$out/small/32x32.png" ../icons/
+    cp "$out/macos/icon.icns" ../icons/
+    python3 - "$out" ../icons/icon.ico <<'PY'
+    import struct, sys
+    out, ico = sys.argv[1:]
+    sizes = [(n, "small") for n in (16, 20, 24, 32)] + [(n, "large") for n in (48, 64, 256)]
+    images = [open(f"{out}/{d}/{n}x{n}.png", "rb").read() for n, d in sizes]
+    head = struct.pack("<HHH", 0, 1, len(images))
+    offset = 6 + 16 * len(images)
+    for (n, _), image in zip(sizes, images):
+        head += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(image), offset)
+        offset += len(image)
+    open(ico, "wb").write(head + b"".join(images))
+    PY

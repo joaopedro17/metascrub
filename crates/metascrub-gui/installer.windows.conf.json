@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "../../target/installer/THIRD-PARTY-LICENSES.md": "THIRD-PARTY-LICENSES.md",
+      "../../target/installer/metascrub.exe": "bin/metascrub.exe"
+    }
+  }
+}

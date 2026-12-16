@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Apple's icon grid: an 824-pixel tile centred in 1024 -->
+  <g transform="translate(100 100) scale(0.8046875)">
+    <rect x="6" y="6" width="1012" height="1012" rx="224" fill="#070b12" stroke="#2d3f56" stroke-width="12"/>
+    <path d="M313 185 H612 L740 313 V839 H313 Z" fill="#0e1520" stroke="#8fa3bb" stroke-width="28" stroke-linejoin="round"/>
+    <path d="M612 185 V313 H740" fill="none" stroke="#8fa3bb" stroke-width="28" stroke-linejoin="round"/>
+    <circle cx="398" cy="398" r="25" fill="#fb7185"/>
+    <circle cx="484" cy="398" r="25" fill="#fbbf24"/>
+    <circle cx="569" cy="398" r="25" fill="#fb7185"/>
+    <circle cx="398" cy="484" r="25" fill="#fbbf24"/>
+    <circle cx="484" cy="484" r="25" fill="#fb7185"/>
+    <rect x="213" y="526" width="626" height="107" rx="53" fill="#22d3ee" opacity="0.18"/>
+    <rect x="213" y="555" width="626" height="50" rx="25" fill="#22d3ee"/>
+    <path d="M384 697 H668 M384 768 H583" stroke="#e6edf6" stroke-width="28" stroke-linecap="round"/>
+  </g>
+</svg>

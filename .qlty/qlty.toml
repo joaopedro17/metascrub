@@ -1,0 +1,29 @@
+# Qlty Cloud's pull request analysis: complexity, duplication and code
+# smells, which CI doesn't check, plus actionlint for the workflow.
+# clippy, rustfmt and cargo-deny already run in CI with pinned versions,
+# so no Qlty plugin repeats them.
+config_version = "0"
+
+exclude_patterns = [
+    # Test inputs and the files generated from them, not code.
+    "fixtures/**",
+    "**/node_modules/**",
+]
+
+test_patterns = [
+    "crates/*/tests/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+]
+
+[[source]]
+name = "default"
+default = true
+
+# Comments on pull requests, never a failing check.
+[smells]
+mode = "comment"
+
+[[plugin]]
+name = "actionlint"
+version = "1.7.9"
