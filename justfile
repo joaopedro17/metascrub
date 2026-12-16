@@ -75,3 +75,10 @@ gui-e2e $METASCRUB_E2E="1": gui-ui
 gui $TAURI_APP_PATH="..":
     pnpm install --frozen-lockfile
     pnpm tauri dev
+
+# Build the desktop app's installers for this system (target/release/bundle)
+[unix]
+[working-directory: 'crates/metascrub-gui/ui']
+gui-bundle $TAURI_APP_PATH="..":
+    pnpm install --frozen-lockfile
+    pnpm tauri build
