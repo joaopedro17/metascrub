@@ -2,10 +2,14 @@
 
 What changed in each release of MetaScrub, newest first. From 1.0, versions follow [Semantic Versioning](https://semver.org); the [README](README.md#stability) says what that promises.
 
-## Unreleased
+## 2.0.0 — 2026-12-16
+
+MetaScrub is now also a desktop app. The version is 2.0 because of the app; nothing changes for scripts: the command's options, exit codes and `--json` (still `"schema_version": 1`) work as in 1.2.
 
 ### Added
 
+- **Desktop app** for Windows, macOS and Linux. Drop files or folders in (or choose them), see what's hidden in each one, grouped by risk and in plain language, then clean them. Cleaned copies go next to the originals, into a folder you choose, or replace the originals after you confirm. The options match the command's and are remembered; a document with tracked changes asks whether to accept or reject them. Reports can be saved as text or JSON, identical to the command's. In English or Brazilian Portuguese, like the reports. It never connects to the internet and has no update check.
+- **Installers.** Windows (x64 and ARM64): an installer that needs no administrator rights and can add the `metascrub` command to PATH (off unless ticked; uninstalling removes it), and a portable `.exe`. macOS: a disk image for Intel and Apple silicon. Linux (x64 and ARM64): `.deb` and `.rpm` packages. Each comes with the licenses of everything built in, and with software bills of materials and attestations like the command's archives. They aren't signed with an Apple or Microsoft certificate yet; the README says how to open them the first time.
 - **Reports in Brazilian Portuguese.** On a system set to Portuguese (on Windows, the display language), what MetaScrub prints is in Brazilian Portuguese: findings, the summary, hints and errors. `METASCRUB_LANG=en` or `pt-BR` chooses. `--json`, `--help`, the manual pages and the diagnostic log stay in English.
 
 ## 1.2.0 — 2026-11-12
