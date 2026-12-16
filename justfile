@@ -82,3 +82,14 @@ gui $TAURI_APP_PATH="..":
 gui-bundle $TAURI_APP_PATH="..":
     pnpm install --frozen-lockfile
     pnpm tauri build
+
+# Build the desktop app's installers for this system (target/release/bundle)
+# The Windows installer carries the CLI, built first
+[windows]
+[working-directory: 'crates/metascrub-gui/ui']
+gui-bundle $TAURI_APP_PATH="..":
+    pnpm install --frozen-lockfile
+    cargo build --release --locked -p metascrub
+    New-Item -ItemType Directory -Force ../../../target/installer | Out-Null
+    Copy-Item ../../../target/release/metascrub.exe ../../../target/installer/
+    pnpm tauri build

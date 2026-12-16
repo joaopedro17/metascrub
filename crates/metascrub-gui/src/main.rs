@@ -4,6 +4,8 @@
 // No console window behind the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(any(windows, test))]
+mod cli_path;
 mod commands;
 mod run;
 mod view;
@@ -12,6 +14,14 @@ mod window;
 use metascrub_text::{Language, Text};
 
 fn main() {
+    #[cfg(windows)]
+    if let Some(request) = std::env::args()
+        .nth(1)
+        .as_deref()
+        .and_then(cli_path::Request::from_arg)
+    {
+        std::process::exit(cli_path::run(request));
+    }
     let text = Text::new(Language::detect());
     let app = tauri::Builder::default()
         // Its Rust side only: the window has no dialog permissions.
