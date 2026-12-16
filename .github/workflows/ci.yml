@@ -355,13 +355,17 @@ jobs:
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile
         working-directory: crates/metascrub-gui/ui
-      # The Windows installer carries the CLI (tauri.windows.conf.json).
+      # The Windows installer carries the CLI (installer.windows.conf.json).
       - if: runner.os == 'Windows'
         run: |
           cargo build --release --locked --target ${{ matrix.target }} -p metascrub
           mkdir -p target/installer
           cp "target/${{ matrix.target }}/release/metascrub.exe" target/installer/
-      - run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - if: runner.os == 'Windows'
+        run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config ../installer.windows.conf.json
+        working-directory: crates/metascrub-gui/ui
+      - if: runner.os != 'Windows'
+        run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
         working-directory: crates/metascrub-gui/ui
       - name: Collect
         run: |

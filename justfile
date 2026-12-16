@@ -92,7 +92,7 @@ gui-bundle $TAURI_APP_PATH="..":
     cargo build --release --locked -p metascrub
     New-Item -ItemType Directory -Force ../../../target/installer | Out-Null
     Copy-Item ../../../target/release/metascrub.exe ../../../target/installer/
-    pnpm tauri build
+    pnpm tauri build --config ../installer.windows.conf.json
 
 # Redraw the app icons from icons/source/*.svg; the .ico takes the
 # simplified drawing up to 32 pixels, macOS gets Apple's margin
