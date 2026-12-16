@@ -47,7 +47,7 @@ Download the archive for your system from the [releases page](https://github.com
 To check that a download (an archive or an installer) was built by this project's GitHub workflow from its source, and not changed since, use the [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh attestation verify metascrub-v1.2.0-x86_64-unknown-linux-musl.tar.gz --repo joaopedro17/metascrub
+gh attestation verify metascrub-v2.0.0-x86_64-unknown-linux-musl.tar.gz --repo joaopedro17/metascrub
 ```
 
 Next to each archive and installer, `.cdx.json` is its software bill of materials: every library in that binary, in [CycloneDX](https://cyclonedx.org) format. The app also has `-frontend.cdx.json`, for the JavaScript packages in its window. They're attested too (add `--predicate-type https://cyclonedx.org/bom` to check them). The licenses of everything built in are in `THIRD-PARTY-LICENSES.md`, inside each archive and installer.
@@ -248,14 +248,14 @@ Videos, music and archives are processed from disk, so their size barely changes
 
 ### Stability
 
-From 1.0, MetaScrub follows [Semantic Versioning](https://semver.org). Within 1.x, scripts that use it keep working:
+From 1.0, MetaScrub follows [Semantic Versioning](https://semver.org). Within a major version (2.x), scripts that use it keep working:
 
 - **Commands, options and exit codes** keep their names and meaning. New ones may be added.
-- **The JSON report** (`--json`) keeps its fields, their meaning and `"schema_version": 1`. New fields and new values (formats, kinds of findings, outcomes, reasons) may be added in any 1.x release, so a script should ignore fields it doesn't know and treat values it doesn't know as "something else".
+- **The JSON report** (`--json`) keeps its fields, their meaning and `"schema_version": 1`. New fields and new values (formats, kinds of findings, outcomes, reasons) may be added in any release, so a script should ignore fields it doesn't know and treat values it doesn't know as "something else".
 - **What is found** may grow: a later release may find, and remove, more than an earlier one, and may judge a finding's risk differently.
 - **The text report** is written for people and may be reworded in any release. Scripts should use `--json` and the exit codes, not the text.
 
-Anything else would need 2.0, with a new `schema_version` for JSON changes. Before 1.0, anything could change. [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
+Anything else would need a new major version, with a new `schema_version` for JSON changes. 2.0 broke none of this: it added the desktop app, and scripts written for 1.x keep working. Before 1.0, anything could change. [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
 ### Reporting a problem
 
