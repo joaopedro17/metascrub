@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- For 16-32 pixels: fewer, thicker shapes -->
+  <rect width="1024" height="1024" rx="200" fill="#070b12"/>
+  <path d="M300 150 H584 L724 290 V874 H300 Z" fill="#0e1520" stroke="#8fa3bb" stroke-width="64" stroke-linejoin="round"/>
+  <path d="M584 150 V290 H724" fill="none" stroke="#8fa3bb" stroke-width="64" stroke-linejoin="round"/>
+  <circle cx="430" cy="400" r="60" fill="#fb7185"/>
+  <circle cx="590" cy="400" r="60" fill="#fbbf24"/>
+  <rect x="180" y="520" width="664" height="120" rx="60" fill="#22d3ee"/>
+  <path d="M400 750 H624" stroke="#e6edf6" stroke-width="64" stroke-linecap="round"/>
+</svg>
