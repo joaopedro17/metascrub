@@ -8,14 +8,13 @@ MetaScrub is a cross-platform command-line tool that inspects and removes hidden
 
 ## Install
 
-| System | Command |
-|---|---|
-| macOS, Linux ([Homebrew](https://brew.sh)) | `brew install joaopedro17/metascrub/metascrub` |
-| Windows ([Scoop](https://scoop.sh)) | `scoop bucket add metascrub https://github.com/joaopedro17/scoop-metascrub`, then `scoop install metascrub` |
-| Arch Linux ([AUR](https://aur.archlinux.org/packages/metascrub-bin)) | `yay -S metascrub-bin`, or with any AUR helper |
-| Any system with [Rust](https://rustup.rs) | `cargo install metascrub --locked` (builds it from source) |
+With [Rust](https://rustup.rs) installed, on any system:
 
-Homebrew, Scoop and the AUR install the same files as the releases page, below; Homebrew and the AUR also install the manual pages and tab completion.
+```bash
+cargo install metascrub --locked
+```
+
+This builds it from source. Or download a ready-made build, below.
 
 ### Download
 
