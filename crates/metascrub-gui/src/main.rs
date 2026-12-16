@@ -15,9 +15,11 @@ use metascrub_text::{Language, Text};
 
 fn main() {
     #[cfg(windows)]
-    if let Some(request) = std::env::args()
+    // args() would panic on a file name that isn't valid Unicode.
+    if let Some(request) = std::env::args_os()
         .nth(1)
         .as_deref()
+        .and_then(std::ffi::OsStr::to_str)
         .and_then(cli_path::Request::from_arg)
     {
         std::process::exit(cli_path::run(request));
