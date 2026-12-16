@@ -57,6 +57,15 @@ The binaries aren't signed with an Apple or Microsoft certificate, so the first 
 - **macOS:** `xattr -d com.apple.quarantine metascrub`, or allow it in System Settings → Privacy & Security.
 - **Windows:** SmartScreen may warn about an unknown publisher; choose *More info* → *Run anyway*.
 
+### Code signing policy
+
+Windows releases will be signed once the project's application to [SignPath Foundation](https://signpath.org) is approved.
+
+- Committers and reviewers: [joaopedro17](https://github.com/joaopedro17)
+- Approver: [joaopedro17](https://github.com/joaopedro17)
+
+Only files built by this repository's GitHub workflow from its tagged source will be signed, and each release is approved by hand. MetaScrub doesn't send any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ### Tab completion and manual pages
 
 The archives include completion scripts for Bash, Zsh, Fish and PowerShell in `completions/`, and manual pages in `man/`. `metascrub completions <shell>` and `metascrub man [command]` print the same files, so they also work when MetaScrub was installed another way. To install them:
