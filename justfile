@@ -76,21 +76,28 @@ gui $TAURI_APP_PATH="..":
     pnpm install --frozen-lockfile
     pnpm tauri dev
 
+# List the licenses of everything built into the desktop app, crates and
+# npm packages (target/installer); needs cargo-about (cargo install
+# cargo-about --locked --version 0.9.3 --features cli)
+[working-directory: 'crates/metascrub-gui/ui']
+gui-licenses:
+    pnpm install --frozen-lockfile
+    node -e "require('fs').mkdirSync('../../../target/installer', { recursive: true })"
+    cargo about generate --fail -c ../about.toml --manifest-path ../Cargo.toml ../../../about.hbs -o ../../../target/installer/THIRD-PARTY-LICENSES.md
+    node scripts/third-party.mjs notices ../../../target/installer/THIRD-PARTY-LICENSES.md
+
 # Build the desktop app's installers for this system (target/release/bundle)
 [unix]
 [working-directory: 'crates/metascrub-gui/ui']
-gui-bundle $TAURI_APP_PATH="..":
-    pnpm install --frozen-lockfile
-    pnpm tauri build
+gui-bundle $TAURI_APP_PATH="..": gui-licenses
+    pnpm tauri build --config ../installer.conf.json
 
 # Build the desktop app's installers for this system (target/release/bundle)
 # The Windows installer carries the CLI, built first
 [windows]
 [working-directory: 'crates/metascrub-gui/ui']
-gui-bundle $TAURI_APP_PATH="..":
-    pnpm install --frozen-lockfile
+gui-bundle $TAURI_APP_PATH="..": gui-licenses
     cargo build --release --locked -p metascrub
-    New-Item -ItemType Directory -Force ../../../target/installer | Out-Null
     Copy-Item ../../../target/release/metascrub.exe ../../../target/installer/
     pnpm tauri build --config ../installer.windows.conf.json
 
